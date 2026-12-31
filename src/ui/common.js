@@ -1,0 +1,37 @@
+import { S, save, act, level } from '../core/store.js'; import { Engine } from '../core/engine.js'; import { newTrophies } from '../core/progress.js';
+export const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+export const esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
+export const pick = a => a[Math.random() * a.length | 0];
+export const E = new Engine(), BG = new Engine(); // E : coach et adversaire ; BG : analyses de fond
+let tt, queue = [];
+export function toast(t) { queue.push(t); if (queue.length === 1) nextToast() }
+function nextToast() { const e = $('#toast'); e.textContent = queue[0] || ''; if (queue.length) { clearTimeout(tt); tt = setTimeout(() => { queue.shift(); nextToast() }, 2600) } }
+/** Récompense : activité + points + trophées */
+export function reward(kind, xp, why, n = 1) { const { up } = act(kind, xp, n); if (why) toast(`+${xp} points : ${why}`); if (up) { toast(`Niveau ${level().n} : ${level().name} !`); sound('win') } for (const t of newTrophies()) { toast(`Trophée : ${t.n}`); sound('win') } save() }
+// Pièces dessinées pour le site
+export const BASE = 'M25 90h50v-6q0-6-7-7H32q-7 1-7 7z', P = {
+  1: 'M50 20a14 14 0 0 1 9 24.7h6v6h-9c1 12 5 19 12 26H32c7-7 11-14 12-26h-9v-6h6A14 14 0 0 1 50 20z',
+  2: 'M32 77c-1-15 15-20 17-32-5 5-9 5-14 6-3 5-7 7-11 5-4-3-5-7-2-11l13-19c1-5 3-9 6-15l7 8c20 1 31 18 30 40 0 8-1 13-3 18z',
+  3: 'M50 9a5 5 0 0 1 3.6 8.6C63 25 69 34 69 43c0 7-4 12-9 15h4v6h-6c1 5 4 9 9 13H33c5-4 8-8 9-13h-6v-6h4c-5-3-9-8-9-15 0-9 6-18 15.4-25.4A5 5 0 0 1 50 9z',
+  4: 'M28 18h11v8h6v-8h10v8h6v-8h11v20l-7 6v23l5 10H30l5-10V44l-7-6z',
+  5: 'M17 24a5 5 0 1 1 5 4l11 20 1-28a5 5 0 1 1 5 0l11 25 11-25a5 5 0 1 1 5 0l1 28 11-20a5 5 0 1 1 5-4l-11 40 2 13H26l2-13z',
+  6: 'M47 7h6v6h6v6h-6v7c5 1 8 6 7 11 9-7 25-4 25 10 0 11-11 17-13 30H28c-2-13-13-19-13-30 0-14 16-17 25-10-1-5 2-10 7-11v-7h-6v-6h6z' };
+const DT = { 2: 'M38 32h.1', 3: 'M50 28v14M44 35h12', 4: 'M36 45h28M35 67h30', 5: 'M29 66h42', 6: 'M31 67h38M50 40v20' };
+export const pc = p => { const a = Math.abs(p), w = p > 0, f = w ? '#fdf3dc' : '#2c1710', l = w ? '#3a1b10' : '#0d0503', i = w ? '#3a1b10' : '#e9c48d'; return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="${f}" stroke="${l}" stroke-width="3.5" stroke-linejoin="round"><path d="${P[a]}"/><path d="${BASE}"/></g>${DT[a] ? `<path d="${DT[a]}" fill="none" stroke="${i}" stroke-width="${a === 2 ? 7 : 3}" stroke-linecap="round"/>` : ''}</svg>` };
+export const GUS = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 100c0-24 8-34 20-41-8 3-14 4-19 1-5-3-6-8-2-13l16-21c1-6 3-10 7-16l8 9c22 1 36 20 35 46-1 14-4 24-8 35z" fill="#5b2e1a"/><path d="M50 19c22 1 36 20 35 46-1 14-4 24-8 35H64c10-30 8-60-14-81z" fill="#2c1710"/><circle cx="41" cy="34" r="8" fill="#fdf3dc" stroke="#2c1710" stroke-width="2.5"/><circle cx="39.5" cy="35" r="3.2" fill="#2c1710"/><path d="M48 38q8 12 4 28" fill="none" stroke="#2c1710" stroke-width="1.5"/><path d="M18 53c6-5 11-2 12 2 4-3 10-2 15 3-6 5-13 4-15 0-3 4-9 3-12-5z" fill="#2c1710"/><path d="M28 96l18-9 18 9-18 4z" fill="#a3231b"/></svg>`;
+/** Bulle du coach. t et x sont du HTML : échapper toute donnée externe avant. */
+export const say = (t, x) => `<div class="card felt say" aria-live="polite">${GUS}<div><b>${t}</b><p>${x}</p></div></div>`;
+export const NG = ['Mon pauvre ami.', 'J\'ai fait tomber mon monocle.', 'Même le pion a soupiré.', 'On va dire que ta main a glissé.', 'Je note ça dans le livre d\'or.', 'J\'ai vu des tabourets jouer mieux.', 'Ferme les yeux, on n\'a rien vu.', 'Ma moustache vient de friser toute seule.'];
+export const YG = ['Voilà ! Je peux ranger mon mouchoir.', 'Propre. Je suis presque ému.', 'Tu vois, quand tu veux.', 'Excellent. Garde cette tête-là.', 'Je n\'aurais pas fait mieux. Enfin, si.', 'Élégant comme ma moustache.', 'On dirait presque que tu sais jouer.'];
+export const head = (t, p = '', r = '') => `<div class="top"><div><h1>${t}</h1>${p ? `<p>${p}</p>` : ''}</div>${r}</div>`;
+export const btn = (id, t, c = '') => `<button type="button" class="btn ${c}" id="${id}">${t}</button>`;
+export const link = (h, t, c = '') => `<a class="btn ${c}" href="#${h}">${t}</a>`;
+const TB = [['puzzles', 'Puzzles'], ['erreurs', 'Tes erreurs'], ['ouvertures', 'Ouvertures'], ['finales', 'Finales'], ['cours', 'Cours'], ['defi', 'Défis']];
+export const TRAIN = TB.map(t => t[0]);
+export const tabs = c => `<nav class="tabs" aria-label="Entraînement">${TB.map(([k, t]) => `<a href="#${k}"${k === c ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
+export const RED = '#b3261b', GRN = '#17704f';
+// Sons synthétiques, sans fichier
+let ac; const tone = (f, t, d, v = .12, y = 'sine') => { const o = ac.createOscillator(), g = ac.createGain(); o.type = y; o.frequency.value = f; g.gain.setValueAtTime(v, ac.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + t + d); o.connect(g).connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + d) };
+export function sound(k) { if (!S.set.sound) return; try { ac ||= new AudioContext(); if (ac.state === 'suspended') ac.resume(); if (k === 'move') tone(190, 0, .07, .25, 'triangle'); if (k === 'take') { tone(150, 0, .06, .3, 'triangle'); tone(240, .04, .06, .2, 'triangle') } if (k === 'bad') { tone(180, 0, .16); tone(135, .13, .25) } if (k === 'good') { tone(520, 0, .12); tone(780, .1, .2) } if (k === 'win') [523, 659, 784, 1046].forEach((f, i) => tone(f, i * .1, .25)) } catch { } }
+const cache = {}; export const data = n => cache[n] ||= fetch(new URL(`data/${n}.json`, document.baseURI)).then(r => { if (!r.ok) throw new Error('Données introuvables'); return r.json() }).catch(e => { delete cache[n]; throw e });
+export const dmy = d => d ? d.split('-').reverse().slice(0, 2).join('/') : '';

@@ -1,0 +1,60 @@
+:root{color-scheme:light dark;--bg:light-dark(#dfbf8e,#1d100a);--card:light-dark(#f8ead0,#302017);--ink:light-dark(#2a150c,#f6e7cd);--mut:light-dark(#6b4527,#cfae88);--line:light-dark(#c69f69,#543a29);--felt:light-dark(#17513e,#1c5c47);--go:light-dark(#17513e,#7fcfae);--red:light-dark(#a3231b,#ff8f7d);--brass:#e0a93f;--wood:#3b1d11;--L:#ecd0a0;--D:#9c6239}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",Avenir,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Alegreya,Georgia,serif;font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,48px)}h2{font-size:26px}h3{font-size:20px}p{margin:0;max-width:62ch}.row:empty{display:none}small{line-height:1.35;font-size:14.5px;color:var(--mut)}
+button,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+#nav{position:fixed;inset:0 auto 0 0;width:218px;background:repeating-linear-gradient(91deg,#0000 0 9px,#0002 9px 10px,#0000 10px 23px,#ffffff08 23px 25px),var(--wood);color:#f6e2bf;padding:22px 14px;display:flex;flex-direction:column;gap:4px;z-index:5}
+#nav b{font:800 25px/1 Alegreya,Georgia,serif;padding:0 10px 20px}
+#nav a,#th{display:flex;gap:11px;align-items:center;min-height:46px;padding:0 12px;border-radius:8px;color:inherit;text-decoration:none;font-weight:500;background:none;border:0;text-align:left}
+#nav a svg,#th svg{width:23px;height:23px;flex:none}#nav a:hover,#th:hover{background:#ffffff14}#nav a[aria-current]{background:var(--brass);color:#2a150c;font-weight:700}#th{position:fixed;left:14px;bottom:22px;width:190px;color:#f6e2bf;z-index:6}
+main{margin-left:218px;padding:clamp(18px,3vw,38px) clamp(16px,3.4vw,48px) 60px}main>*{max-width:1180px;margin-inline:auto}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px 24px;flex-wrap:wrap;margin-bottom:22px}
+.two{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:26px;align-items:start}
+.card{background:var(--card);border-radius:12px;padding:18px 20px}.stack{display:grid;gap:14px}
+.felt{background:var(--felt);color:#f7ecd6}.felt small{color:#cfe3d3}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+.btn{min-height:44px;padding:8px 18px;border-radius:8px;border:2px solid var(--felt);background:var(--felt);color:#fff;font-weight:700}.btn:hover{filter:brightness(1.15)}
+.btn.o{background:none;color:var(--ink);border-color:var(--line)}.btn.b{background:var(--brass);border-color:var(--brass);color:#2a150c}.felt .btn.o{color:#fff;border-color:#ffffff66}
+.btn:disabled{opacity:.45;cursor:default}
+.frame{background:repeating-linear-gradient(2deg,#0000 0 7px,#0002 7px 8px),#4a2415;padding:clamp(8px,1.5vw,16px);border-radius:8px;box-shadow:0 10px 0 -3px #0003;width:100%;max-width:min(620px,calc(100vh - 130px));min-width:min(100%,300px);margin-inline:auto}
+.bd{position:relative;display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none}
+.bd button{border:0;padding:0;position:relative;aspect-ratio:1;background:var(--L);border-radius:0}.bd .d{background:var(--D)}
+.bd button::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(var(--a,88deg),#0000 0 5px,#5a2b1012 5px 7px,#0000 7px 15px);pointer-events:none}
+.bd .l{box-shadow:inset 0 0 0 99px #e0a93f80}.bd .s{box-shadow:inset 0 0 0 99px #2f8a6999}.bd .c{box-shadow:inset 0 0 0 99px #c22d1fb0}
+.bd .m i{position:absolute;inset:36%;border-radius:50%;background:#17513ec0;z-index:2}.bd .m.x i{inset:5%;background:none;border:4px solid #17513ec0}
+.bd button svg{position:absolute;inset:3%;width:94%;height:94%;pointer-events:none;z-index:1}.bd button:focus-visible{z-index:3;outline-offset:-3px}
+.bd button em{position:absolute;font:700 11px/1 "Alegreya Sans",sans-serif;color:#4a2415;left:3px;top:3px}.bd .d em{color:#ffe6bd}.bd em+em,.bd em.f{left:auto;top:auto;right:3px;bottom:2px}
+.bd>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.say{display:grid;grid-template-columns:74px minmax(0,1fr);gap:14px;align-items:start}.say>svg{width:74px;height:74px;border-radius:50%;background:var(--brass)}.say p{font-size:18px}.say b{display:block;font:800 20px/1.2 Alegreya,Georgia,serif}
+.mv{display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center;max-height:210px;overflow-y:auto}.mv button{border:0;background:none;padding:4px 7px;min-height:34px;border-radius:5px}.mv button:hover{background:#e0a93f55}.mv [aria-current]{background:var(--brass);color:#2a150c}.mv .g{color:var(--red);font-weight:700}.mv .g[aria-current]{color:#7c130c}.mv span{color:var(--mut);margin-left:6px}
+.plan{list-style:none;margin:0;padding:0}.plan li{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}.plan li:first-child{border:0}
+.plan .t{font:800 23px/1 Alegreya,serif;text-align:center}.plan .t small{display:block;font:500 13px "Alegreya Sans",sans-serif}.plan .ok h3{text-decoration:line-through;opacity:.65}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--felt)}.felt .bar{background:#0004}.felt .bar i{background:var(--brass)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}.tabs a,.pick button{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border-radius:8px;background:var(--card);border:2px solid #0000;color:var(--ink);text-decoration:none;font-weight:500}.tabs [aria-current],.pick [aria-pressed=true]{border-color:var(--felt);background:var(--felt);color:#fff}
+.pick{display:flex;gap:8px;flex-wrap:wrap}.card .pick button{background:var(--bg)}.card .pick [aria-pressed=true]{background:var(--felt)}
+.list button{display:block;width:100%;text-align:left;padding:12px 14px;border:0;border-radius:8px;background:none}.list button:hover{background:#e0a93f44}.list [aria-pressed=true]{background:var(--brass);color:#2a150c}.list [aria-pressed=true] small{color:#4a2a10}.list small{display:block}
+.sk{display:grid;grid-template-columns:110px minmax(0,1fr) 48px;gap:12px;align-items:center;margin-top:11px}.sk b{text-align:right}
+.big{font:800 40px/1 Alegreya,Georgia,serif}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lg{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;text-align:center}.bg svg{width:66px;height:66px;display:block;margin:0 auto 6px}.bg .no{opacity:.45}
+textarea{width:100%;min-height:92px;font-size:16px;background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:10px;resize:vertical}label{font-weight:700}
+.gr{width:100%;height:130px;display:block}#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#2a150c;color:#fff;padding:12px 20px;border-radius:8px;z-index:9;width:max-content;max-width:90vw}#toast:empty{display:none}
+
+@media(max-width:900px){#nav{inset:auto 0 0 0;width:auto;flex-direction:row;padding:5px 6px;gap:2px}#nav b{display:none}#nav a{flex:1;flex-direction:column;gap:1px;font-size:13px;justify-content:center;padding:4px 2px;min-height:52px}#th{position:absolute;left:auto;right:16px;top:18px;bottom:auto;width:46px;padding:11px;background:var(--wood)!important;font-size:0;gap:0}.top{padding-right:56px}main{margin-left:0;padding-bottom:140px}}
+@media(max-width:680px){.two{grid-template-columns:minmax(0,1fr);gap:18px}.btn{padding:8px 13px}.three{gap:8px}.three .card{padding:12px}.big{font-size:29px}.card{padding:15px}}@media(max-width:1240px){.plan li{grid-template-columns:40px minmax(0,1fr)}.plan li>.row{grid-column:2}}
+
+a.btn{display:inline-flex;align-items:center;text-decoration:none}.btn.s{min-height:38px;padding:4px 12px}
+input,select{min-height:44px;font-size:16px;background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--ink);max-width:100%}
+.felt h2,.felt h3{color:inherit}.think .bd{cursor:progress}
+.promo{position:absolute;inset:0;background:#000a;z-index:6;display:grid;place-content:center;grid-auto-flow:column;gap:6px}.bd .promo button{width:clamp(56px,11vw,84px);background:var(--L);border-radius:8px}
+.clock{font:800 26px/1 Alegreya,Georgia,serif;font-variant-numeric:tabular-nums lining-nums;padding:8px 12px;border-radius:8px;background:var(--card)}.clock.on{background:var(--brass);color:#2a150c}.clock.low{background:#a3231b;color:#fff}
+.gm{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.gm>i{width:12px;height:36px;border-radius:4px;background:var(--line)}.gm>i.w{background:var(--felt)}.gm>i.l{background:#b3372b}.gm:first-of-type{border:0}
+.evb{height:14px;border-radius:7px;background:#2c1710;overflow:hidden;border:1px solid var(--line)}.evb i{display:block;height:100%;background:#f3dcb2;transition:width .3s}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:3px;justify-content:start;overflow-x:auto}.heat i{width:15px;height:15px;border-radius:3px;background:var(--line)}
+.dot{display:flex;gap:6px;flex-wrap:wrap}.dot i{width:16px;height:16px;border-radius:50%;background:var(--line)}.dot .y{background:#2f9a72}.dot .n{background:#c2402f}
+.hide{display:none!important}.gh{font:800 17px/1.2 Alegreya,serif;padding:12px 14px 4px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:680px){.gm{grid-template-columns:8px minmax(0,1fr)}.gm>.row{grid-column:2}}

@@ -14,7 +14,7 @@ export function Board(el, o = {}) {
     const ms = sel >= 0 ? legal(S).filter(m => m.f === sel) : [], kc = check(S) ? S.b.indexOf(6 * S.t) : -1, L = O.last;
     sqs.forEach((b, i) => {
       const q = at(i), p = S.b[q], m = ms.find(m => m.t === q);
-      b.className = [((q >> 4) + q & 1) ? 'd' : '', L && (q === L.f || q === L.t) ? 'l' : '', q === sel ? 's' : '', q === kc ? 'c' : '', m ? 'm' : '', m?.x ? 'x' : ''].filter(Boolean).join(' '); b.style.setProperty('--a', 86 + q * 7 % 9 + 'deg');
+      b.className = [((q >> 4) + q & 1) ? 'd' : '', L && (q === L.f || q === L.t) ? 'l' : '', q === sel ? 's' : '', q === kc ? 'c' : '', m ? 'm' : '', m?.x ? 'x' : ''].filter(Boolean).join(' '); b.style.setProperty('--a_', 86 + q * 7 % 9 + 'deg');
       b.setAttribute('aria-label', nm(q) + (p ? ` ${NAME[Math.abs(p)]} ${p > 0 ? 'blanc' : 'noir'}` : ''));
       b.innerHTML = (i % 8 ? '' : `<em>${nm(q)[1]}</em>`) + (i > 55 ? `<em class="f">${nm(q)[0]}</em>` : '') + (p ? pc(p) : '') + (m ? '<i></i>' : '');
     });

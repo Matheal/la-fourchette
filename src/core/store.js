@@ -2,7 +2,7 @@
 const K = 'fourchette.v1';
 export const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const addDays = (s, n) => { const [y, m, d] = s.split('-').map(Number); return today(new Date(y, m - 1, d + n)) };
-export const fresh = () => ({ v: 1, name: '', cc: '', xp: 0, days: {}, streak: { last: '', n: 0, best: 0 }, puz: { r: 1000, n: 0, ok: 0, seen: [], sprint: 0, survie: 0 }, themes: {}, play: { r: 1000, n: 0 }, hist: [], errs: [], op: {}, les: {}, fin: {}, tags: {}, phases: {}, troph: {}, test: null, plan: null, set: { style: 'tournoi', theme: '', sound: true, coach: 'erreur', min: 60, bot: 2, tc: '0' } });
+export const fresh = () => ({ v: 1, name: '', cc: '', xp: 0, days: {}, streak: { last: '', n: 0, best: 0 }, puz: { r: 1000, n: 0, ok: 0, seen: [], sprint: 0, survie: 0 }, themes: {}, play: { r: 1000, n: 0 }, hist: [], errs: [], op: {}, les: {}, fin: {}, tags: {}, phases: {}, troph: {}, test: null, plan: null, set: { style: 'tournoi', theme: '', sound: true, icons: true, coach: 'erreur', min: 60, bot: 2, tc: '0' } });
 export const merge = (a, b) => { for (const k in b) if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') merge(a[k], b[k]); else a[k] = b[k]; return a };
 export let S = fresh();
 export function load() { try { const t = localStorage.getItem(K); if (t) S = merge(fresh(), JSON.parse(t)) } catch { } return S }

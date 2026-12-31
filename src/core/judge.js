@@ -35,13 +35,18 @@ export function follow(s, pv, c, max = 8) {
   for (let i = 0; i < end; i++) { const m = M[i]; L.push(san(q, m)); if (q.t !== c && m.x > big) { big = m.x; cut = i + 1 } q = make(q, m) }
   return { lost: base - (mat(q, c) - mat(q, -c)), big, line: L.slice(0, cut || 1), all: L };
 }
+/** Le coup donne-t-il au moins deux pions nets, prise adverse et reprise comprises, sans que la partie soit déjà pliée ? */
+function sacrifice(s, m, b, a, n) {
+  if (!a || (win(b.cp) > 97 && !(b.mate > 0)) || -a.cp < -50) return false; const r = find(n, a.pv[0]); if (!r?.x || Math.abs(n.b[m.t]) === 1 && r.t === m.t) return false; const q = make(n, r), z = a.pv[1] && find(q, a.pv[1]);
+  return V[r.x] - (z?.x ? V[z.x] : 0) - (m.x ? V[m.x] : 0) >= 200;
+}
 /** before = analyse de s, after = analyse de la position après m */
 export function judge(s, m, before, after) {
   const b = before.lines[0], best = find(s, b.pv[0]), n = make(s, m), same = uci(best) === uci(m);
   const a = after?.lines[0], cp = !a ? (check(n) ? 10000 : 0) : -a.cp, mate = a ? -a.mate : 0;
   const drop = same ? 0 : Math.max(0, win(b.cp) - win(cp));
   const k = same ? 'meilleur' : drop < 2 ? 'excellent' : drop < 5 ? 'bon' : drop < 10 ? 'imprécision' : drop < 15 ? 'erreur' : 'gaffe';
-  const r = { k, drop, cp, mate, best: b.pv[0], bestCp: b.cp, ref: a?.pv[0] || '', acc: accuracy(drop), why: '', tag: '' };
+  const r = { k, drop, cp, mate, best: b.pv[0], bestCp: b.cp, ref: a?.pv[0] || '', sac: drop < 2 && sacrifice(s, m, b, a, n), acc: accuracy(drop), why: '', tag: '' };
   if (drop < 5) return r;
   const bs = san(s, best), ref = a && find(n, a.pv[0]);
   if (a?.mate > 0) { const f = follow(n, a.pv, s.t); r.tag = 'mat'; r.why = `${a.mate === 1 ? `${san(n, ref)} et c'est mat.` : `Tu te fais mater en ${a.mate} coups, à partir de ${san(n, ref)}.`}` }

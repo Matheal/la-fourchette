@@ -1,5 +1,5 @@
 import { Board } from '../ui/board.js'; import { E, $, say, pick, NG, YG, btn, sound, RED, GRN, esc } from '../ui/common.js';
-import { fen, toFen, find, make, san, uci, over } from '../core/rules.js'; import { judge, motif } from '../core/judge.js';
+import { fen, toFen, find, make, san, uci, over } from '../core/rules.js'; import { judge, motif } from '../core/judge.js'; import { kind } from '../ui/marks.js';
 const GOAL = t => /mateIn(\d)/.test(t) ? `Mat en ${t.match(/mateIn(\d)/)[1]}.` : /equality|defensiveMove/.test(t) ? 'Sauve-toi !' : 'Trouve le meilleur coup.';
 /** Joue un puzzle [id, fen, coups, cote, thèmes]. fast : pas d'explication, un seul essai. onEnd(réussi) est appelé une fois. */
 export function solve(be, se, p, { onEnd, fast, next, title, alive = () => true }) {
@@ -12,10 +12,10 @@ export function solve(be, se, p, { onEnd, fast, next, title, alive = () => true 
     if (uci(m) !== M[i] && over(make(s, m)) !== 'mat') {
       sound('bad'); if (fast) { closed = true; show({ lock: true, arr: [[M[i], GRN]] }); end(false); return }
       const first = !sent; end(false); show({ lock: true, arr: [[m, RED]] }); se.innerHTML = say(pick(NG), 'Attends, je regarde pourquoi…'); const s0 = s, n = make(s, m), a = await E.run(toFen(s), { depth: 13 }), b = over(n) ? { lines: [] } : await E.run(toFen(n), { depth: 13 }); if (!alive() || !a || !b || s !== s0) return;
-      const j = judge(s, m, a, b), r = j.ref; B.set(n, { me: 0, flip: me < 0, last: m, lock: true, arr: r ? [[r, RED]] : [] }); msg(pick(NG), (j.why || `${san(s, m)} se défend, mais il y a nettement mieux.`)+' Réessaie.'); setTimeout(() => alive() && s === s0 && !closed && show(), 2600); return;
+      const j = judge(s, m, a, b), r = j.ref; B.set(n, { me: 0, flip: me < 0, last: m, lock: true, mark: [m.t, kind(j)], arr: r ? [[r, RED]] : [] }); msg(pick(NG), (j.why || `${san(s, m)} se défend, mais il y a nettement mieux.`)+' Réessaie.'); setTimeout(() => alive() && s === s0 && !closed && show(), 2600); return;
     }
-    s = make(s, m); last = m; i++; if (i >= M.length || over(s)) { closed = true; show({ lock: true }); sound('good'); end(true); if (!fast) msg(pick(YG), sent && hint ? 'Trouvé avec un coup de main. Il reviendra.' : why(p), true); return }
-    show({ lock: true }); setTimeout(() => { if (!alive()) return; auto(M[i++]); show(); if (!fast) msg('Continue', 'Bien vu. Termine le travail.') }, fast ? 220 : 480);
+    s = make(s, m); last = m; i++; if (i >= M.length || over(s)) { closed = true; show({ lock: true, mark: [m.t, 'meilleur'] }); sound('good'); end(true); if (!fast) msg(pick(YG), sent && hint ? 'Trouvé avec un coup de main. Il reviendra.' : why(p), true); return }
+    show({ lock: true, mark: [m.t, 'meilleur'] }); setTimeout(() => { if (!alive()) return; auto(M[i++]); show(); if (!fast) msg('Continue', 'Bien vu. Termine le travail.') }, fast ? 220 : 480);
   }
   show({ lock: true }); se.innerHTML = say(title || 'À toi', '…'); setTimeout(() => { if (!alive()) return; auto(M[i++]); sound('move'); show(); msg(title || (me > 0 ? 'Les Blancs jouent' : 'Les Noirs jouent'), `${title ? (me > 0 ? 'Les Blancs jouent. ' : 'Les Noirs jouent. ') : ''}${fast ? 'Trouve le meilleur coup.' : GOAL(p[4])}`) }, 420);
 }

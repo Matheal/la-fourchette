@@ -8,7 +8,7 @@ export async function analyse(g, eng, step, alive = () => true, depth = 13) {
   const T = states(g.ms, g.start), J = g.J ||= []; let prev = null;
   for (let i = J.length; i < g.ms.length; i++) {
     if (!alive()) return false; prev ||= await eng.run(toFen(T[i]), { depth }); const nx = over(T[i + 1]) === 'mat' || over(T[i + 1]) === 'pat' ? { lines: [] } : await eng.run(toFen(T[i + 1]), { depth }); if (!prev || !nx || !alive()) return false;
-    const j = judge(T[i], find(T[i], g.ms[i]), prev, nx); J.push({ k: j.k, drop: +j.drop.toFixed(1), cp: j.cp * T[i].t, mate: j.mate * T[i].t, best: j.best, ref: j.ref, why: j.why, tag: j.tag, acc: +j.acc.toFixed(1) }); prev = nx; step?.(J.length, g.ms.length);
+    const j = judge(T[i], find(T[i], g.ms[i]), prev, nx); J.push({ k: j.k, drop: +j.drop.toFixed(1), cp: j.cp * T[i].t, mate: j.mate * T[i].t, best: j.best, ref: j.ref, why: j.why, tag: j.tag, acc: +j.acc.toFixed(1), ...(j.sac ? { sac: 1 } : {}) }); prev = nx; step?.(J.length, g.ms.length);
   }
   if (!g.done) {
     g.done = true; const avg = c => { const a = J.filter((_, i) => T[i].t === c).map(j => j.acc); return a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0 }; g.acc = [avg(1), avg(-1)];

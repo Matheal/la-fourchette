@@ -2,7 +2,7 @@
 const K = 'fourchette.v1';
 export const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const addDays = (s, n) => { const [y, m, d] = s.split('-').map(Number); return today(new Date(y, m - 1, d + n)) };
-export const fresh = () => ({ v: 1, name: '', cc: '', xp: 0, days: {}, streak: { last: '', n: 0, best: 0 }, puz: { r: 1000, n: 0, ok: 0, seen: [], sprint: 0, survie: 0 }, themes: {}, play: { r: 1000, n: 0 }, hist: [], errs: [], op: {}, les: {}, fin: {}, tags: {}, phases: {}, troph: {}, test: null, plan: null, mine: [], miss: [], tour: null, week: null, cups: 0, lp: null, li: '', site: 'cc', vis: { c: 0, a: 0 }, exa: {}, mas: {}, tn: null, bil: '', set: { style: 'tournoi', theme: '', sound: true, icons: true, coach: 'erreur', min: 60, bot: 2, tc: '0', ton: 'moqueur', pcs: 'club', rot: false } });
+export const fresh = () => ({ v: 1, name: '', cc: '', xp: 0, days: {}, streak: { last: '', n: 0, best: 0 }, puz: { r: 1000, n: 0, ok: 0, seen: [], sprint: 0, survie: 0 }, themes: {}, play: { r: 1000, n: 0 }, hist: [], errs: [], op: {}, les: {}, fin: {}, tags: {}, phases: {}, troph: {}, test: null, plan: null, mine: [], miss: [], tour: null, week: null, cups: 0, lp: null, li: '', site: 'cc', vis: { c: 0, a: 0 }, exa: {}, mas: {}, tn: null, bil: '', fav: [], gym: {}, lines: [], obj: [], jr: {}, qt: null, ch: null, sz: null, divi: 0, rec: [], ex: null, chr: {}, mens: '', vus: {}, duel: [0, 0], lr: null, set: { style: 'tournoi', theme: '', sound: true, icons: true, coach: 'erreur', min: 60, bot: 2, tc: '0', ton: 'moqueur', pcs: 'club', rot: false, sons: 'bois', bc: null, dal: false, gros: false, nuit: false, voix: false, liste: false, auto: false, clav: false } });
 export const merge = (a, b) => { for (const k in b) if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') merge(a[k], b[k]); else a[k] = b[k]; return a };
 export let S = fresh();
 export function load() { try { const t = localStorage.getItem(K); if (t) S = merge(fresh(), JSON.parse(t)) } catch { } return S }
@@ -25,6 +25,7 @@ export const elo = (r, opp, score, n) => Math.round(r + (n < 15 ? 60 : n < 40 ? 
 export function rated(kind, opp, score, themes = []) {
   const p = S[kind]; p.r = Math.max(300, elo(p.r, opp, score, p.n)); p.n++; if (score === 1 && kind === 'puz') p.ok++;
   for (const t of themes) { const h = S.themes[t] ||= { r: p.r, n: 0, ok: 0 }; h.r = Math.max(300, elo(h.r, opp, score, h.n + 8)); h.n++; h.ok += score === 1 }
+  if (kind === 'puz') S.rec = [...S.rec, [score === 1 ? 1 : 0, themes[0] || '', today()]].slice(-60);
   const t = today(), h = S.hist.at(-1); if (h?.d === t) h[kind] = p.r; else S.hist.push({ d: t, puz: S.puz.r, play: S.play.r }); save();
 }
 // Répétition espacée : 1, 3, 7, 16, 35, 80 jours

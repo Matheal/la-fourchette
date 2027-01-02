@@ -29,6 +29,7 @@ export class Engine {
         };
         this.send(`setoption name MultiPV value ${multi}`);
         this.send(`setoption name UCI_LimitStrength value ${elo ? 'true' : 'false'}`);
+        const x9 = /[A-Ha-h]/.test(fen.split(' ')[2]); if (x9 !== !!this.x9) { this.x9 = x9; this.send(`setoption name UCI_Chess960 value ${x9}`) }
         if (elo) this.send(`setoption name UCI_Elo value ${elo}`);
         this.send('position fen ' + fen);
         this.send('go' + (depth ? ' depth ' + depth : '') + (ms ? ' movetime ' + ms : ''));
@@ -59,6 +60,7 @@ export async function botMove(eng, fen, elo, rnd = Math.random, sty = '') {
 
 /** Goût d'un style pour un coup, de 0 à 4 environ */
 export function flavor(s, m, sty) {
+  if (typeof sty === 'function') return sty(s, m);
   const a = Math.abs(s.b[m.f]), n = make(s, m), T = hits(n.b, m.t), k = n.b.indexOf(-6 * s.t), d = q => Math.max(Math.abs((q >> 4) - (k >> 4)), Math.abs((q & 7) - (k & 7)));
   if (sty === 'attaquant') return (T.includes(k) ? 2 : 0) + (m.x ? 1 : 0) + (a > 1 && a < 6 && d(m.t) < d(m.f) ? 1 : 0) + (a === 1 && d(m.t) < 4 ? 1 : 0);
   if (sty === 'solide') return (a === 6 && Math.abs(m.t - m.f) === 2 ? 3 : 0) + (m.x && Math.abs(V[Math.abs(s.b[m.t])] - V[a]) < 60 ? 2 : 0) + (a === 1 && Math.abs(m.t - m.f) === 32 && s.n > 8 ? 0 : 1);

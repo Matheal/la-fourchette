@@ -1,7 +1,7 @@
 import { $, head, say, btn, link, esc } from '../ui/common.js'; import { S, save } from '../core/store.js'; import { BOT, TC, launch, ongoing } from './play.js';
 // Toutes rondes à 6 : 5 rondes, chacun rencontre chacun. Le joueur 0, c'est toi.
 export const pairs = r => { const a = [0, ...[1, 2, 3, 4, 5].map((_, i) => 1 + (i + r) % 5)]; return [[a[0], a[5]], [a[1], a[4]], [a[2], a[3]]].map(p => r % 2 ? [p[1], p[0]] : p) };
-export const field = r => BOT.map((b, i) => [Math.abs(b[1] - r), i]).sort((a, b) => a[0] - b[0]).slice(0, 5).map(x => x[1]);
+export const field = r => BOT.map((b, i) => [Math.abs(b[1] - r), i]).filter(x => x[1] < 15).sort((a, b) => a[0] - b[0]).slice(0, 5).map(x => x[1]);
 /** Note ton résultat (1, 0.5 ou 0) et simule les autres parties de la ronde */
 export function report(t, sc, rnd = Math.random) {
   for (const [w, b] of pairs(t.r)) { if (!w || !b) { t.pts[0] += sc; t.pts[w || b] += 1 - sc; continue } const e = 1 / (1 + 10 ** ((BOT[t.bots[b - 1]][1] - BOT[t.bots[w - 1]][1]) / 400)), x = rnd(), d = .22; const s = x < e - d / 2 ? 1 : x < e + d / 2 ? .5 : 0; t.pts[w] += s; t.pts[b] += 1 - s }

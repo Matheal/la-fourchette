@@ -1,4 +1,4 @@
-import { S, save, act, level } from '../core/store.js'; import { Engine } from '../core/engine.js'; import { newTrophies } from '../core/progress.js';
+import { S, save, act, level } from '../core/store.js'; import { Engine } from '../core/engine.js'; import { newTrophies, session } from '../core/progress.js'; import { primes } from '../core/motiv.js'; import { day, today } from '../core/store.js';
 export const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
 export const esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 export const pick = a => { a = TON[S.set.ton]?.[a === NG ? 0 : a === YG ? 1 : 2] || a; return a[Math.random() * a.length | 0] };
@@ -7,7 +7,7 @@ let tt, queue = [];
 export function toast(t) { queue.push(t); if (queue.length === 1) nextToast() }
 function nextToast() { const e = $('#toast'); e.textContent = queue[0] || ''; if (queue.length) { clearTimeout(tt); tt = setTimeout(() => { queue.shift(); nextToast() }, 2600) } }
 /** Récompense : activité + points + trophées */
-export function reward(kind, xp, why, n = 1) { const { up } = act(kind, xp, n); if (why) toast(`+${xp} points : ${why}`); if (up) { toast(`Niveau ${level().n} : ${level().name} !`); sound('win') } for (const t of newTrophies()) { toast(`Trophée : ${t.n}`); sound('win') } save() }
+export function reward(kind, xp, why, n = 1) { const { up } = act(kind, xp, n); if (why) toast(`+${xp} points : ${why}`); if (up) { toast(`Niveau ${level().n} : ${level().name} !`); sound('win') } for (const [t, x] of primes()) { act('', x, 0); toast(`+${x} points : ${t}`); sound('win') } if (S.plan?.d === today()) { const B = session(); day().pl = B.filter(b => b.ok).length / B.length } for (const t of newTrophies()) { toast(`Trophée : ${t.n}`); sound('win') } save() }
 // Pièces dessinées pour le site
 export const BASE = 'M25 90h50v-6q0-6-7-7H32q-7 1-7 7z', P = {
   1: 'M50 20a14 14 0 0 1 9 24.7h6v6h-9c1 12 5 19 12 26H32c7-7 11-14 12-26h-9v-6h6A14 14 0 0 1 50 20z',
@@ -28,7 +28,10 @@ export const pc = (p, set = S.set.pcs) => { const a = Math.abs(p), k = p > 0 ? '
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><g class="${k}p" stroke-width="3.5" stroke-linejoin="round"><path d="${P[a]}"/><path d="${BASE}"/></g>${DT[a] ? `<path class="${k}d" d="${DT[a]}" fill="none" stroke-width="${a === 2 ? 7 : 3}" stroke-linecap="round"/>` : ''}</svg>` };
 export const GUS = `<svg viewBox="0 0 100 100" aria-hidden="true"><path class="gb" d="M20 100c0-24 8-34 20-41-8 3-14 4-19 1-5-3-6-8-2-13l16-21c1-6 3-10 7-16l8 9c22 1 36 20 35 46-1 14-4 24-8 35z"/><path class="gm_" d="M50 19c22 1 36 20 35 46-1 14-4 24-8 35H64c10-30 8-60-14-81z"/><circle cx="41" cy="34" r="8" fill="#fff" class="gl" stroke-width="2.5"/><circle cx="39.5" cy="35" r="3.2" fill="#111"/><path class="gl" d="M48 38q8 12 4 28" fill="none" stroke-width="1.5"/><path class="gn" d="M18 53c6-5 11-2 12 2 4-3 10-2 15 3-6 5-13 4-15 0-3 4-9 3-12-5z"/><path d="M28 96l18-9 18 9-18 4z" fill="#d3271a"/></svg>`;
 /** Bulle du coach. t et x sont du HTML : échapper toute donnée externe avant. */
-export const say = (t, x) => `<div class="card felt say" aria-live="polite">${GUS}<div><b>${t}</b><p>${x}</p></div></div>`;
+export const say = (t, x) => { if (S.set.voix) parle(`${t} ${x}`); return `<div class="card felt say" aria-live="polite">${GUS}<div><b>${t}</b><p>${x}</p></div></div>` };
+/** Voix du navigateur, en français. Rend false si l'appareil n'en a pas. lent : pour dicter des coups */
+export function parle(t, lent) { try { const y = window.speechSynthesis; if (!y) return false; const u = new SpeechSynthesisUtterance(String(t).replace(/<[^>]*>/g, '').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n)).replace(/…$/, '')), fr = y.getVoices().filter(v => v.lang.startsWith('fr')); u.lang = 'fr-FR'; if (fr[0]) u.voice = fr.find(v => v.localService) || fr[0]; u.rate = lent ? .8 : 1.05; y.cancel(); y.speak(u); return true } catch { return false } }
+export const muet = () => { try { window.speechSynthesis?.cancel() } catch { } };
 export const NG = ['Mon pauvre ami.', 'J\'ai fait tomber mon monocle.', 'Même le pion a soupiré.', 'On va dire que ta main a glissé.', 'Je note ça dans le livre d\'or.', 'J\'ai vu des tabourets jouer mieux.', 'Ferme les yeux, on n\'a rien vu.', 'Ma moustache vient de friser toute seule.'];
 export const YG = ['Voilà ! Je peux ranger mon mouchoir.', 'Propre. Je suis presque ému.', 'Tu vois, quand tu veux.', 'Excellent. Garde cette tête-là.', 'Je n\'aurais pas fait mieux. Enfin, si.', 'Élégant comme ma moustache.', 'On dirait presque que tu sais jouer.'];
 // Ton de Gustave : [reproches, compliments]
@@ -36,12 +39,16 @@ const TON = { gentil: [['Pas grave, ça arrive.', 'On respire, et on regarde.', 
 export const head = (t, p = '', r = '') => `<div class="top"><div><h1>${t}</h1>${p ? `<p>${p}</p>` : ''}</div>${r}</div>`;
 export const btn = (id, t, c = '') => `<button type="button" class="btn ${c}" id="${id}">${t}</button>`;
 export const link = (h, t, c = '') => `<a class="btn ${c}" href="#${h}">${t}</a>`;
-const TB = [['puzzles', 'Puzzles'], ['erreurs', 'Tes erreurs'], ['ouvertures', 'Ouvertures'], ['finales', 'Finales'], ['cours', 'Cours'], ['maitres', 'Parties célèbres'], ['vision', 'Vision'], ['defi', 'Défis']];
+const TB = [['puzzles', 'Puzzles'], ['erreurs', 'Tes erreurs'], ['ouvertures', 'Ouvertures'], ['finales', 'Finales'], ['cours', 'Cours'], ['salle', 'La salle'], ['maitres', 'Parties célèbres'], ['vision', 'Vision'], ['defi', 'Défis']];
 export const TRAIN = TB.map(t => t[0]);
 export const tabs = c => `<nav class="tabs" aria-label="Entraînement">${TB.map(([k, t]) => `<a href="#${k}"${k === c ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
-export const RED = '#b3261b', GRN = '#17704f';
-// Sons synthétiques, sans fichier
+export let RED = '#b3261b', GRN = '#17704f';
+/** Flèches et cercles : orange et bleu en mode daltonien. Les autres modules voient la nouvelle valeur */
+export const teintes = dal => { [RED, GRN] = dal ? ['#c85200', '#0b5cad'] : ['#b3261b', '#17704f'] };
+// Sons synthétiques, sans fichier. Par jeu : [coup, prise], chaque note = fréquence, départ, durée, volume, onde
+export const SONS = [['bois', 'Bois'], ['verre', 'Verre'], ['arcade', 'Borne d\'arcade'], ['feutre', 'Feutré']];
+const BRUIT = { bois: [[[190, 0, .07, .25, 'triangle']], [[150, 0, .06, .3, 'triangle'], [240, .04, .06, .2, 'triangle']]], verre: [[[1250, 0, .12, .07]], [[1250, 0, .1, .08], [1680, .05, .16, .07]]], arcade: [[[330, 0, .05, .05, 'square']], [[220, 0, .05, .06, 'square'], [440, .05, .08, .05, 'square']]], feutre: [[[95, 0, .09, .3]], [[80, 0, .1, .35], [120, .05, .08, .2]]] };
 let ac; const tone = (f, t, d, v = .12, y = 'sine') => { const o = ac.createOscillator(), g = ac.createGain(); o.type = y; o.frequency.value = f; g.gain.setValueAtTime(v, ac.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + t + d); o.connect(g).connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + d) };
-export function sound(k) { if (!S.set.sound) return; try { ac ||= new AudioContext(); if (ac.state === 'suspended') ac.resume(); if (k === 'move') tone(190, 0, .07, .25, 'triangle'); if (k === 'take') { tone(150, 0, .06, .3, 'triangle'); tone(240, .04, .06, .2, 'triangle') } if (k === 'bad') { tone(180, 0, .16); tone(135, .13, .25) } if (k === 'good') { tone(520, 0, .12); tone(780, .1, .2) } if (k === 'win') [523, 659, 784, 1046].forEach((f, i) => tone(f, i * .1, .25)) } catch { } }
+export function sound(k) { if (!S.set.sound) return; try { ac ||= new AudioContext(); if (ac.state === 'suspended') ac.resume(); const B = BRUIT[S.set.sons] || BRUIT.bois; if (k === 'move') B[0].forEach(a => tone(...a)); if (k === 'take') B[1].forEach(a => tone(...a)); if (k === 'bad') { tone(180, 0, .16); tone(135, .13, .25) } if (k === 'good') { tone(520, 0, .12); tone(780, .1, .2) } if (k === 'win') [523, 659, 784, 1046].forEach((f, i) => tone(f, i * .1, .25)) } catch { } }
 const cache = {}; export const data = n => cache[n] ||= fetch(new URL(`data/${n}.json`, document.baseURI)).then(r => { if (!r.ok) throw new Error('Données introuvables'); return r.json() }).catch(e => { delete cache[n]; throw e });
 export const dmy = d => d ? d.split('-').reverse().slice(0, 2).join('/') : '';

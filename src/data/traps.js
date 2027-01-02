@@ -1,0 +1,23 @@
+// Pièges d'ouverture, relus par Stockfish. c : qui pose le piège, k : demi-coup fautif (compté depuis 0), p : ligne, x : l'idée, y : comment l'éviter
+export const TR = [
+  {id: 'berger',n: 'Le mat du berger',c: 1,k: 5,p: 'e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7#',x: 'Dame et fou visent f7.',y: 'Réponds g6, puis Cf6. La dame blanche est sortie pour rien.'},
+  {id: 'sot',n: 'Le mat du lion',c: -1,k: 2,p: 'f3 e5 g4 Qh4#',x: 'Le mat le plus rapide qui existe.',y: 'Ne touche pas aux pions f et g au début.'},
+  {id: 'legal',n: 'Le mat de Légal',c: 1,k: 9,p: 'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 h6 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#',x: 'Le cavalier cloué bouge quand même.',y: 'Ne prends pas la dame : dxe5 perd seulement un pion.'},
+  {id: 'arche',n: 'L\'arche de Noé',c: -1,k: 14,p: 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 d6 d4 b5 Bb3 Nxd4 Nxd4 exd4 Qxd4 c5 Qd5 Be6 Qc6+ Bd7 Qd5 c4',x: 'Le fou blanc se fait enfermer par des pions.',y: 'Avec les Blancs, joue c3 ou Fd5 au lieu de reprendre en d4.'},
+  {id: 'shilling',n: 'Le gambit du shilling',c: -1,k: 6,p: 'e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5 Nxf7 Qxg2 Rf1 Qxe4+ Be2 Nf3#',x: 'Un pion en e5 qui a l\'air gratuit.',y: 'Prends simplement en d4. Tu es mieux.'},
+  {id: 'foie',n: 'L\'attaque du foie',c: 1,k: 9,p: 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+',x: 'Un cavalier pour tirer le roi au milieu.',y: 'Avec les Noirs, réponds Ca5 au lieu de reprendre en d5.'},
+  {id: 'russe',n: 'La Russe trop pressée',c: 1,k: 7,p: 'e4 e5 Nf3 Nf6 Nxe5 Nxe4 Qe2 Nf6 Nc6+',x: 'Un échec à la découverte, et la dame tombe.',y: 'Joue d6 d\'abord, et reprends le pion après.'},
+  {id: 'stafford',n: 'Le gambit Stafford',c: -1,k: 10,p: 'e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5 Bg5 Nxe4 Bxd8 Bxf2+ Ke2 Bg4#',x: 'La dame noire est offerte.',y: 'Joue Fe2 et non Fg5. Tu gardes un pion de plus.'},
+  {id: 'philidor',n: 'La Philidor mal jouée',c: 1,k: 9,p: 'e4 e5 Nf3 d6 d4 Nd7 Bc4 Be7 dxe5 Nxe5 Nxe5 dxe5 Qh5',x: 'Deux cibles d\'un coup : f7 et e5.',y: 'Avec les Noirs, joue c6 avant de sortir le fou.'},
+  {id: 'caro',n: 'Mat étouffé dans la Caro-Kann',c: 1,k: 9,p: 'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6 Nd6#',x: 'La dame en e2 a l\'air maladroite. Elle cloue le pion e7.',y: 'Échange d\'abord les cavaliers, ou joue Cdf6.'},
+  {id: 'smith',n: 'Le piège de Magnus Smith',c: 1,k: 11,p: 'e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 d6 Bc4 g6 Nxc6 bxc6 e5 dxe5 Bxf7+',x: 'Le roi doit prendre, et la dame noire reste seule.',y: 'Contre Fc4, joue e6 avant de penser à g6.'},
+  {id: 'tennison',n: 'Le gambit Tennison',c: 1,k: 9,p: 'e4 d5 Nf3 dxe4 Ng5 Nf6 d3 exd3 Bxd3 h6 Nxf7 Kxf7 Bg6+',x: 'Encore un roi attiré pour découvrir sa dame.',y: 'Ne chasse pas le cavalier : joue e5 ou Cc6.'},
+  {id: 'peche',n: 'La canne à pêche',c: -1,k: 10,p: 'e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Ng4 h3 h5 hxg4 hxg4 Ne1 Qh4 f3 g3',x: 'Le cavalier est l\'appât, la colonne h est l\'hameçon.',y: 'Laisse ce cavalier tranquille, et joue d3 ou c3.'},
+  {id: 'milner',n: 'Le pion d4 empoisonné',c: 1,k: 13,p: 'e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 Bd3 cxd4 cxd4 Nxd4 Nxd4 Qxd4 Bb5+',x: 'Ta Française. Le piège que tu dois connaître.',y: 'Joue Fd7 avant de manger en d4.'},
+  {id: 'englund',n: 'Le piège Englund',c: -1,k: 10,p: 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4 Qd2 Bxc3 Qxc3 Qc1#',x: 'La dame noire va manger b2, et c\'est le fou qui se trompe.',y: 'Joue Cc3 au lieu de Fc3. Tu es nettement mieux.'},
+  {id: 'budapest',n: 'Le mat du Budapest',c: -1,k: 14,p: 'd4 Nf6 c4 e5 dxe5 Ng4 Nf3 Nc6 Bf4 Bb4+ Nbd2 Qe7 a3 Ngxe5 axb4 Nd3#',x: 'Le fou est offert. Regarde bien ton pion e2.',y: 'Prends d\'abord en e5, puis occupe-toi du fou.'},
+  {id: 'lasker',n: 'Le piège de Lasker',c: -1,k: 10,p: 'd4 d5 c4 e5 dxe5 d4 e3 Bb4+ Bd2 dxe3 Bxb4 exf2+ Ke2 fxg1=N+',x: 'Une promotion en cavalier au septième coup.',y: 'Dans l\'Albin, joue Cf3, jamais e3.'},
+  {id: 'rubinstein',n: 'Le piège de Rubinstein',c: 1,k: 23,p: 'd4 d5 Nf3 Nf6 c4 e6 Bg5 Nbd7 e3 Be7 Nc3 O-O Rc1 Re8 Qc2 a6 cxd5 exd5 Bd3 c6 O-O Ne4 Bf4 f5 Nxd5 cxd5 Bc7',x: 'Ton gambit dame. La dame noire n\'a plus une seule case.',y: 'Avec les Noirs, n\'oublie jamais la case c7.'},
+  {id: 'halosar',n: 'Le piège de Halosar',c: 1,k: 15,p: 'd4 d5 e4 dxe4 Nc3 Nf6 f3 exf3 Qxf3 Qxd4 Be3 Qb4 O-O-O Bg4 Nb5 Bxf3 Nxc7#',x: 'La dame blanche est en prise, et alors ?',y: 'Dans le doute, rends un pion et développe-toi.'},
+  {id: 'hollandais',n: 'La punition de la Hollandaise',c: 1,k: 11,p: 'd4 f5 Bg5 h6 Bh4 g5 Bg3 f4 e3 h5 Bd3 Rh6 Qxh5+ Rxh5 Bg6#',x: 'Les pions f, g et h sont partis en promenade.',y: 'Contre Fg5, joue g6 ou Cf6, pas h6 suivi de g5.'},
+];

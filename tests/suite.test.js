@@ -4,7 +4,7 @@ test('R veut dire tour en anglais, roi en français', () => {
   const fr = parsePGN('1. e4 e5 2. f4 exf4 3. Fc4 Dh4+ 4. Rf1 b5 5. Fxb5 Cf6 6. Cf3 Dh6 7. Rg1'); expect(fr.bad).toBe(''); expect(fr.ms.at(-1)).toBe('f1g1');
 });
 test('parties célèbres : légales, échecs et mats exacts, le vainqueur conclut', () => {
-  expect(MA.length).toBe(15); for (const g of MA) { let s = fen(START), t; const W = g.p.split(' '); W.forEach((w, i) => { const m = sanMove(s, w); expect(m, g.id + ' ' + i + w).toBeTruthy(); const n = make(s, m), mat = over(n) === 'mat'; expect(/#/.test(w), g.id + w).toBe(mat); expect(/[+#]/.test(w), g.id + w).toBe(/[+#]/.test(san(s, m))); t = s.t; s = n }); expect(t).toBe(g.me); expect(g.go % 2).toBe(g.me > 0 ? 0 : 1) }
+  expect(MA.length).toBe(35); for (const g of MA) { let s = fen(START), t; const W = g.p.split(' '); W.forEach((w, i) => { const m = sanMove(s, w); expect(m, g.id + ' ' + i + w).toBeTruthy(); const n = make(s, m), mat = over(n) === 'mat'; expect(/#/.test(w), g.id + w).toBe(mat); expect(/[+#]/.test(w), g.id + w).toBe(/[+#]/.test(san(s, m))); t = s.t; s = n }); expect(t).toBe(g.me); expect(g.go % 2).toBe(g.me > 0 ? 0 : 1) }
 });
 test('temps par coup', () => {
   const p = parsePGN('[TimeControl "600+5"]\n\n1. e4 {[%clk 0:10:03]} e5 {[%clk 0:10:00.5]} 2. Nf3 {[%clk 0:09:00]} *'); expect(spent(p.clk, p.tc)).toEqual([2, 4.5, 68]); expect(spent(p.clk, '1/86400')).toBe(null); expect(parsePGN('1. e4 {[%clk 0:10:03]} e5').clk).toBe(null);

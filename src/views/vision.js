@@ -21,7 +21,7 @@ async function aveugle(v, alive) {
     $('#ok').onclick = () => { el.classList.add('blind'); B.set(s, { me, flip: me < 0 }); $('#s').innerHTML = say('À toi', `Il a joué ${san(s0, m0)}. Touche la case de ta pièce, puis son arrivée.`); $('#a').innerHTML = btn('pe', 'Revoir 3 secondes', 'o'); $('#pe').onclick = () => { help = true; el.classList.remove('blind'); setTimeout(() => { if (here() && !fin) el.classList.add('blind') }, 3000) } };
   }; next();
 }
-const RG = { 1: [450, 900], 2: [900, 1300], 3: [1250, 1650], 4: [1600, 2050] }; export const PASS = 9;
+const RG = { 1: [450, 900], 2: [900, 1300], 3: [1250, 1650], 4: [1600, 2050], 5: [1850, 2250] }; export const PASS = 9;
 /** Examen de fin de niveau : 12 puzzles sur les thèmes des leçons, un essai chacun */
 export async function examen(v, arg, alive) {
   const l = +arg, nv = NV.find(x => x[0] === l); if (!nv) { location.hash = 'cours'; return } const all = await data('puzzles'); if (!alive()) return; const th = [...new Set(LS.filter(x => x.l === l && x.ex).map(x => x.ex.th))].sort(() => Math.random() - .5), [a, b] = RG[l], N = 12; let i = 0, n = 0; const used = [], R = [];

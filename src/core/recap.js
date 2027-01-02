@@ -2,7 +2,7 @@
 import { states, find, san, uci, sanMove, make, fen, toFen, START } from './rules.js'; import { OP } from '../data/openings.js'; import { FIX, TH } from './progress.js';
 export const HAB = { fourchette: 'tu ne vois pas venir les fourchettes', clouage: 'tu te laisses clouer', enfilade: 'tu te fais enfiler sur une ligne', decouverte: 'les attaques à la découverte te surprennent', piece: 'tu laisses des pièces en prise', materiel: 'tu perds du matériel sur des échanges mal comptés', occasion: 'tu rates les cadeaux de ton adversaire', mat: 'tu ne vois pas les menaces de mat', 'mat-rate': 'tu passes à côté de mats', position: 'tu joues des coups qui n\'aident pas tes pièces' };
 export const phase = s => { const n = [...s.b].filter(p => Math.abs(p) > 1 && Math.abs(p) < 6).length; return n <= 6 ? 'finale' : s.n <= 10 ? 'ouverture' : 'milieu' };
-let RL; export const lines = () => RL ||= OP.map(o => { let s = fen(START); return { o, u: o.p.split(' ').map(w => { const m = sanMove(s, w); s = make(s, m); return uci(m) }) } });
+let RL, RV; export const lines = () => { if (RL && RV === OP.v) return RL; RV = OP.v; return RL = OP.map(o => { let s = fen(START); return { o, u: o.p.split(' ').map(w => { const m = sanMove(s, w); s = make(s, m); return uci(m) }) } }) };
 /** Où la partie quitte-t-elle le répertoire ? null si elle n'y entre jamais. by : 1 toi, -1 lui, 0 ligne finie */
 export function leave(ms, me, start) {
   if (start && start !== START) return null; let best = null;
@@ -21,7 +21,7 @@ export function recap(g) {
   const th = FIX[(big?.tag && h?.[1] < 2 ? big.tag : h?.[0])]; return { text: P, bad: bad.map(j => j.i), turn: big?.i ?? -1, line: l?.by === 1 ? l.o.id : '', th: TH[th] ? th : '' };
 }
 /** Positions à rejouer d'une partie : tes erreurs, hors positions déjà pliées */
-export const redo = g => { const T = states(g.ms, g.start); return (g.J || []).flatMap((j, i) => T[i].t === g.me && j.drop >= 10 && (Math.abs(j.cp) < 900 || j.drop > 25) ? [{ f: toFen(T[i]), best: j.best, bad: g.ms[i], why: j.why }] : []) };
+export const redo = g => { const T = states(g.ms, g.start); return (g.J || []).flatMap((j, i) => T[i].t === g.me && j.drop >= 10 && (Math.abs(j.cp) < 900 || j.drop > 25) ? [{ f: toFen(T[i]), best: j.best, bad: g.ms[i], why: j.why, drop: j.drop }] : []) };
 /** Ton temps par coup : secondes par coup, erreurs jouées trop vite. null sans mesures. */
 export function tempo(g) {
   if (!g.tm || g.tc === 'daily' || g.tc === 'correspondence') return null; const T = states(g.ms, g.start), M = g.ms.map((_, i) => i).filter(i => T[i].t === g.me && g.tm[i] != null); if (M.length < 5) return null; const sum = M.reduce((a, i) => a + g.tm[i], 0), bad = M.filter(i => g.J?.[i]?.drop >= 10);

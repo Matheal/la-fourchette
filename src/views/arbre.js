@@ -1,0 +1,19 @@
+import { Board } from '../ui/board.js'; import { $, $$, head, tabs, link, btn, GRN, data, esc } from '../ui/common.js'; import { fen, key, find, make, san, uci, START } from '../core/rules.js'; import { lines } from '../core/recap.js'; import { games } from '../core/store.js'; import { outcome, frName } from '../core/games.js';
+/** Arbre : position -> coup -> lignes du répertoire, et résultats de tes parties */
+export function grow(L, me) {
+  const A = new Map(), at = (s, u) => { const k = key(s), n = A.get(k) || A.set(k, {}).get(k); return n[u] ||= { ops: [], n: 0, p: 0 } };
+  for (const { o, u } of lines()) if (o.c === me) { let s = fen(START); for (const m of u) { at(s, m).ops.push(o); s = make(s, find(s, m)) } }
+  for (const g of L) { const r = outcome(g); if (g.duo || g.me !== me || !r || g.start && g.start !== START) continue; let s = fen(START); for (const m of g.ms.slice(0, 24)) { const x = find(s, m); if (!x) break; const e = at(s, m); e.n++; e.p += { w: 1, d: .5, l: 0 }[r]; s = make(s, x) } } return A;
+}
+export async function arbre(v, arg, alive) {
+  const me = arg === 'noirs' ? -1 : 1, L = await games.all().catch(() => []), O = await data('openings').catch(() => ({})); if (!alive()) return; const A = grow(L, me), H = [[fen(START), null]];
+  v.innerHTML = head('Arbre d\'ouvertures', 'Ton répertoire et tes vraies parties, coup par coup.', link('ouvertures', 'Retour', 'o')) + tabs('ouvertures') + `<div class="pick" style="margin-bottom:20px"><button type="button" id="cb" aria-pressed="${me > 0}">Avec les Blancs</button><button type="button" id="cn" aria-pressed="${me < 0}">Avec les Noirs</button></div><div class="two"><div class="stack"><div id="b"></div><div class="row" style="justify-content:center">${btn('bk', 'Reculer', 'o')}${btn('db', 'Début', 'o')}</div></div><div class="stack"><section class="card"><h3 id="nm"></h3><p id="pa" style="margin-top:6px"></p></section><section class="card"><div id="li"></div></section></div></div>`;
+  $('#cb').onclick = () => location.hash = 'arbre'; $('#cn').onclick = () => location.hash = 'arbre-noirs'; const go = m => { const s = H.at(-1)[0]; H.push([make(s, m), m]); draw() }, B = Board($('#b'), { move: go });
+  const draw = () => {
+    const [s, last] = H.at(-1), N = Object.entries(A.get(key(s)) || {}).sort((a, b) => b[1].ops.length - a[1].ops.length || b[1].n - a[1].n), rep = s.t === me ? N.filter(x => x[1].ops.length) : []; B.set(s, { flip: me < 0, last, arr: rep.map(([u]) => [u, GRN]) }); let nm = ''; for (const h of H) { const o = O[key(h[0])]; if (o) nm = frName(o[1]) }
+    $('#nm').textContent = nm || 'Position de départ'; $('#pa').textContent = H.length > 1 ? H.slice(1).map(([, m], i) => (i % 2 ? '' : `${i / 2 + 1}. `) + san(H[i][0], m)).join(' ') : 'Joue un coup sur l\'échiquier, ou choisis dans la liste.'; $('#bk').disabled = $('#db').disabled = H.length < 2;
+    const end = lines().find(({ o, u }) => o.c === me && u.length === H.length - 1 && u.every((m, i) => uci(H[i + 1][1]) === m));
+    $('#li').innerHTML = (N.length ? `<div class="list" style="padding:0">${N.map(([u, x]) => `<button type="button" data-u="${u}"><b>${san(s, find(s, u))}</b><small>${[x.ops.length ? (s.t === me ? 'Ton répertoire' : 'Préparé') + `, ${x.ops.length} ligne${x.ops.length > 1 ? 's' : ''}` : '', x.n ? `${x.n} partie${x.n > 1 ? 's' : ''}, ${Math.round(x.p / x.n * 100)} % des points` : ''].filter(Boolean).join('. ')}</small></button>`).join('')}</div>` : `<p>${end ? 'Fin de la ligne.' : 'Ni ton répertoire ni tes parties ne passent par ici.'}</p>`) + (end ? `<div class="row" style="margin-top:12px">${link('ouvertures-' + end.o.id, 'Réviser : ' + esc(end.o.n))}</div>` : '');
+    $$('[data-u]').forEach(b => b.onclick = () => go(find(s, b.dataset.u)));
+  }; $('#bk').onclick = () => { H.pop(); draw() }; $('#db').onclick = () => { H.length = 1; draw() }; draw();
+}

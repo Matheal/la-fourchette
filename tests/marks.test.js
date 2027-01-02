@@ -7,3 +7,13 @@ test('sacrifice juste = brillant, échange simple non', () => {
   expect(judge(s, find(s, 'c4f7'), L(80, 'c4f7'), L(200, 'e8f7', 'e1g1')).sac).toBe(false); const t = fen('4k3/8/2p5/3n4/8/2N5/8/4K3 w - - 0 1'); expect(judge(t, find(t, 'c3d5'), L(0, 'c3d5'), L(0, 'c6d5', 'e1e2')).sac).toBe(false);
 });
 test('sacrifice de dame qui mate = brillant', () => { const s = fen('4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 1 16'); expect(judge(s, find(s, 'b3b8'), { lines: [{ cp: 10000, mate: 2, pv: ['b3b8'] }] }, { lines: [{ cp: -10000, mate: -1, pv: ['d7b8', 'd1d8'] }] }).sac).toBe(true) });
+
+test('pièces prises et avance en matériel', async () => {
+  const { taken } = await import('../src/views/play.js'); const { fen } = await import('../src/core/rules.js');
+  expect(taken(fen('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'))).toEqual({ w: [], b: [], d: 0 });
+  expect(taken(fen('rnb1kbnr/pppppppp/8/8/8/8/PPPPPPP1/RNBQKB1R w KQkq - 0 1'))).toEqual({ w: [2, 1], b: [-5], d: 5 });
+});
+test('le coach parle du cavalier raté, pas du pion perdu', () => {
+  const s = states('e2e4 e7e5 g1f3 b8c6 f1c4 d7d5 e4d5 g8f6'.split(' ')).at(-1), j = judge(s, find(s, 'e1g1'), L(450, 'd5c6', 'b7c6', 'f3e5'), L(0, 'f6d5', 'f1e1', 'f8e7'));
+  expect(j.why).toContain('Tu rates dxc6'); expect(j.why).toContain('un cavalier');
+});

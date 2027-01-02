@@ -1,3 +1,4 @@
+import { fen as read, find, make, hits, V } from './rules.js';
 // Stockfish dans un Worker. Une seule file d'attente : les demandes passent l'une après l'autre.
 export class Engine {
   constructor(make = () => new Worker(new URL('engine/stockfish-19-lite-single.js', document.baseURI))) { this.make = make; this.q = Promise.resolve(); this.gen = 0; this.cache = new Map() }
@@ -41,11 +42,26 @@ export class Engine {
   }
 }
 /** Coup d'un adversaire du niveau demandé. Sous 1350, on tire au sort parmi des coups de plus en plus faibles. */
-export async function botMove(eng, fen, elo, rnd = Math.random) {
-  if (elo >= 1350) { const r = await eng.run(fen, elo >= 2900 ? { depth: 18, ms: 1500 } : { depth: 0, ms: 350, elo }); return r?.best }
+export async function botMove(eng, fen, elo, rnd = Math.random, sty = '') {
+  const s = sty && read(fen), fl = u => { const m = s && find(s, u); return m ? flavor(s, m, sty) : 0 };
+  if (elo >= 1350) {
+    const r = await eng.run(fen, elo >= 2900 ? { depth: 18, ms: 1500 } : { depth: 0, ms: 350, elo }); if (!r || !sty) return r?.best;
+    // Le style ne change le coup que pour un autre qui vaut au moins autant : le niveau reste le même
+    const q = await eng.run(fen, { depth: 9, multi: 5 }), me = q?.lines.find(l => l.pv[0] === r.best); if (!me || me.mate) return r.best;
+    return q.lines.filter(l => l.cp >= me.cp - 20).sort((a, b) => fl(b.pv[0]) - fl(a.pv[0]) || (b.pv[0] === r.best) - (a.pv[0] === r.best))[0].pv[0];
+  }
   const r = await eng.run(fen, { depth: 8, multi: 12 }); if (!r) return null;
   const T = 25 + (1350 - elo) * .28, top = r.lines[0]?.cp ?? 0;
-  const w = r.lines.map(l => Math.exp(-Math.min(900, top - l.cp) / T)); let x = rnd() * w.reduce((a, b) => a + b, 0);
+  const w = r.lines.map(l => Math.exp(-Math.min(900, top - l.cp) / T + fl(l.pv[0]) * .35)); let x = rnd() * w.reduce((a, b) => a + b, 0);
   for (let i = 0; i < w.length; i++) if ((x -= w[i]) <= 0) return r.lines[i].pv[0];
   return r.best;
+}
+
+/** Goût d'un style pour un coup, de 0 à 4 environ */
+export function flavor(s, m, sty) {
+  const a = Math.abs(s.b[m.f]), n = make(s, m), T = hits(n.b, m.t), k = n.b.indexOf(-6 * s.t), d = q => Math.max(Math.abs((q >> 4) - (k >> 4)), Math.abs((q & 7) - (k & 7)));
+  if (sty === 'attaquant') return (T.includes(k) ? 2 : 0) + (m.x ? 1 : 0) + (a > 1 && a < 6 && d(m.t) < d(m.f) ? 1 : 0) + (a === 1 && d(m.t) < 4 ? 1 : 0);
+  if (sty === 'solide') return (a === 6 && Math.abs(m.t - m.f) === 2 ? 3 : 0) + (m.x && Math.abs(V[Math.abs(s.b[m.t])] - V[a]) < 60 ? 2 : 0) + (a === 1 && Math.abs(m.t - m.f) === 32 && s.n > 8 ? 0 : 1);
+  if (sty === 'piegeur') return Math.min(4, T.filter(q => q !== k && n.b[q] * s.t < 0 && V[Math.abs(n.b[q])] > V[a]).length * 2 + (T.includes(k) ? 1 : 0));
+  return 0;
 }

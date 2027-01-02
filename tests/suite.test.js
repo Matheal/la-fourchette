@@ -1,0 +1,28 @@
+import { test, expect } from 'vitest'; import { fen, find, make, san, sanMove, over, parsePGN, spent, states, uci, START, legal } from '../src/core/rules.js'; import { MA } from '../src/data/masters.js'; import { LS } from '../src/data/lessons.js'; import * as st from '../src/core/store.js'; import { fromLichess } from '../src/core/games.js'; import { tempo, profile } from '../src/core/recap.js'; import { toCode, fromCode, fromFile } from '../src/core/transfer.js'; import { summary, monday } from '../src/core/progress.js'; import { grow } from '../src/views/arbre.js'; import { plan } from '../src/views/bilan.js'; import { botMove, flavor } from '../src/core/engine.js'; import { BOT, STY } from '../src/views/play.js'; import { key } from '../src/core/rules.js'; import { SETS, pc } from '../src/ui/common.js';
+test('R veut dire tour en anglais, roi en français', () => {
+  const en = parsePGN('1. e4 e5 2. f4 exf4 3. Bc4 Qh4+ 4. Kf1 b5 5. Bxb5 Nf6 6. Nf3 Qh6 7. Rg1'); expect(en.bad).toBe(''); expect(en.ms.at(-1)).toBe('h1g1');
+  const fr = parsePGN('1. e4 e5 2. f4 exf4 3. Fc4 Dh4+ 4. Rf1 b5 5. Fxb5 Cf6 6. Cf3 Dh6 7. Rg1'); expect(fr.bad).toBe(''); expect(fr.ms.at(-1)).toBe('f1g1');
+});
+test('parties célèbres : légales, échecs et mats exacts, le vainqueur conclut', () => {
+  expect(MA.length).toBe(15); for (const g of MA) { let s = fen(START), t; const W = g.p.split(' '); W.forEach((w, i) => { const m = sanMove(s, w); expect(m, g.id + ' ' + i + w).toBeTruthy(); const n = make(s, m), mat = over(n) === 'mat'; expect(/#/.test(w), g.id + w).toBe(mat); expect(/[+#]/.test(w), g.id + w).toBe(/[+#]/.test(san(s, m))); t = s.t; s = n }); expect(t).toBe(g.me); expect(g.go % 2).toBe(g.me > 0 ? 0 : 1) }
+});
+test('temps par coup', () => {
+  const p = parsePGN('[TimeControl "600+5"]\n\n1. e4 {[%clk 0:10:03]} e5 {[%clk 0:10:00.5]} 2. Nf3 {[%clk 0:09:00]} *'); expect(spent(p.clk, p.tc)).toEqual([2, 4.5, 68]); expect(spent(p.clk, '1/86400')).toBe(null); expect(parsePGN('1. e4 {[%clk 0:10:03]} e5').clk).toBe(null);
+  const ms = parsePGN('1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4').ms, g = { me: 1, ms, tm: [10, 1, 10, 1, 1, 1, 30, 1, 9, 1], J: ms.map((_, i) => ({ drop: i === 4 ? 20 : 0 })) }; expect(tempo(g)).toEqual({ avg: 12, slow: 6, bad: 1, fast: 1 }); expect(tempo({ ...g, tm: null })).toBe(null);
+});
+test('Lichess : lecture d\'une partie', () => {
+  const x = { id: 'abc', variant: 'standard', speed: 'blitz', createdAt: 1.7e12, lastMoveAt: 1.7e12, winner: 'black', players: { white: { user: { name: 'Bob' }, rating: 1500 }, black: { user: { name: 'Moi' }, rating: 1400 } }, moves: 'e4 e5 Nf3 Nc6 Bc4 Bc5', clock: { initial: 180, increment: 2 }, clocks: [18000, 18000, 17900, 17800, 17700, 17600] };
+  const g = fromLichess(x, 'moi'); expect([g.me, g.res, g.ms.length, g.tm[2]]).toEqual([-1, '0-1', 6, 3]); expect(fromLichess({ ...x, variant: 'chess960' }, 'moi')).toBe(null);
+});
+test('code de transfert : aller-retour, refus, pas de HTML', async () => {
+  st.replace({ xp: 42, name: 'Zoé <b>' }); const c = await toCode(); expect(c.startsWith('LF1.')).toBe(true); const o = await fromCode(c.slice(0, 20) + '\n ' + c.slice(20)); expect(o.profil.xp).toBe(42); expect(o.profil.name).toBe('Zoé b>'); await expect(fromCode(c.slice(0, 40))).rejects.toThrow(); await expect(fromCode('bonjour')).rejects.toThrow(); expect(() => fromFile('{"app":"autre"}')).toThrow(); st.replace({});
+});
+test('bilan de la semaine', () => { const m = monday('2027-01-01'); expect(m).toBe('2026-12-28'); expect(monday('2027-01-03')).toBe(m); st.replace({ days: { '2026-12-28': { xp: 5, min: 20.5, puz: 3 }, '2027-01-03': { xp: 5, min: 10, puz: 2 }, '2027-01-04': { xp: 5, puz: 9 } }, hist: [{ d: '2026-12-20', puz: 1000 }, { d: '2026-12-30', puz: 1040 }] }); const s = summary(m); expect([s.days, s.puz, s.puzR, s.puzR0]).toEqual([2, 5, 1040, 1000]); st.replace({}) });
+test('préparation : des tâches chaque jour', () => { for (const n of [0, 1, 2, 3, 5, 7, 8, 30]) expect(plan(n).length).toBeGreaterThan(2); expect(plan(-1)).toEqual([]) });
+test('arbre : répertoire et parties', () => { const ms = parsePGN('1. d4 d5 2. c4 e6 3. Nc3').ms, A = grow([{ me: 1, res: '1-0', ms }, { me: 1, res: '0-1', ms, duo: true }], 1), r = A.get(key(fen(START))).d2d4; expect(r.n).toBe(1); expect(r.p).toBe(1); expect(r.ops.length).toBeGreaterThan(5) });
+test('à deux : ne compte pas dans ton profil', () => { const g = { me: 1, done: true, ms: ['e2e4'], J: [{ drop: 30, tag: 'piece', cp: 0 }] }; expect(profile([g]).n).toBe(1); expect(profile([{ ...g, duo: true }]).n).toBe(0) });
+test('styles de bots : goût réel, niveau protégé', async () => {
+  for (const b of BOT) expect(STY[b[2]]).toBeTruthy(); const f = 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4', s = fen(f); expect(flavor(s, find(s, 'e1g1'), 'solide')).toBeGreaterThan(flavor(s, find(s, 'c4f7'), 'solide')); expect(flavor(s, find(s, 'c4f7'), 'attaquant')).toBeGreaterThan(flavor(s, find(s, 'e1g1'), 'attaquant'));
+  const eng = c => ({ run: async (_, o) => o.elo ? { best: 'd2d3', lines: [] } : { best: 'd2d3', lines: [{ cp: 30, pv: ['d2d3'] }, { cp: c, pv: ['e1g1'] }] } }); expect(await botMove(eng(20), f, 1600, Math.random, 'solide')).toBe('e1g1'); expect(await botMove(eng(-90), f, 1600, Math.random, 'solide')).toBe('d2d3'); expect(await botMove(eng(20), f, 1600)).toBe('d2d3');
+});
+test('jeux de pièces : tous dessinés', () => { for (const [k] of SETS) { const o = [1, 2, 3, 4, 5, 6, -1, -6].map(p => pc(p, k)); expect(new Set(o).size).toBe(8); o.forEach(x => { expect(x).toContain('<svg'); expect(x).not.toContain('undefined') }) } });

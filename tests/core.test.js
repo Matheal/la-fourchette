@@ -16,3 +16,12 @@ const P = JSON.parse(readFileSync('public/data/puzzles.json', 'utf8'));
 test('puzzles : tous jouables, mats exacts', () => { expect(P.length).toBeGreaterThan(8000); let bad = 0; for (const p of P) { let s = fen(p[1]); for (const u of p[2].split(' ')) s = make(s, find(s, u)); if (/\bmate\b/.test(p[4]) && over(s) !== 'mat') bad++ } expect(bad).toBe(0) }, 60000);
 test('tirage déterministe pour les défis', () => { const r = () => .42; expect(choose(P, 1000, [], '', r)[0]).toBe(choose(P, 1000, [], '', r)[0]); expect(choose(P, 1000, [], 'fork')[4]).toContain('fork') });
 test('noms d\'ouvertures en français', async () => { const { frName } = await import('../src/core/games.js'); expect(frName('French Defense: Advance Variation, Milner-Barry Gambit')).toBe("Défense française : variante d'avance, gambit Milner-Barry"); expect(frName("Queen's Gambit Declined: Exchange Variation")).toBe("Gambit dame refusé : variante d'échange") });
+test('leçons : exercices complets et stables, prochaine leçon selon le niveau', async () => {
+  const { LS, NV, drills } = await import('../src/data/lessons.js'), R = await import('../src/core/rules.js'), { nextLs } = await import('../src/core/progress.js');
+  for (const l of LS) { expect(NV.some(n => n[0] === l.l)).toBe(true); const d = drills(P, l.ex, R); expect(new Set(d.map(p => p[0])).size).toBe(l.ex?.n || 0) }
+  st.replace({}); expect(nextLs().l).toBe(1); st.S.puz.r = 1500; st.S.puz.n = 40; expect(nextLs().l).toBe(3); for (const l of LS) if (l.l > 1) st.S.les[l.id] = '2027-01-01'; expect(nextLs().l).toBe(1); st.replace({});
+});
+test('les bots prennent leur temps, sans vider leur pendule', async () => {
+  const { pause } = await import('../src/views/play.js'), a = fen('r1bq1rk1/pp1nbppp/2p1pn2/3p2B1/2PP4/2NBPN2/PP3PPP/R2QK2R w KQ - 0 12'); const r = x => () => x;
+  expect(pause(a, null, null, r(.5))).toBeGreaterThan(2000); expect(pause(a, null, null, r(0))).toBeGreaterThan(1200); expect(pause(a, null, null, r(.99))).toBeLessThanOrEqual(10000); expect(pause(a, null, 20000, r(.5))).toBeLessThanOrEqual(800); expect(pause(a, null, 500, r(.5))).toBe(200);
+});

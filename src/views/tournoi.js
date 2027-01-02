@@ -1,0 +1,20 @@
+import { $, head, say, btn, link, esc } from '../ui/common.js'; import { S, save } from '../core/store.js'; import { BOT, TC, launch, ongoing } from './play.js';
+// Toutes rondes à 6 : 5 rondes, chacun rencontre chacun. Le joueur 0, c'est toi.
+export const pairs = r => { const a = [0, ...[1, 2, 3, 4, 5].map((_, i) => 1 + (i + r) % 5)]; return [[a[0], a[5]], [a[1], a[4]], [a[2], a[3]]].map(p => r % 2 ? [p[1], p[0]] : p) };
+export const field = r => BOT.map((b, i) => [Math.abs(b[1] - r), i]).sort((a, b) => a[0] - b[0]).slice(0, 5).map(x => x[1]);
+/** Note ton résultat (1, 0.5 ou 0) et simule les autres parties de la ronde */
+export function report(t, sc, rnd = Math.random) {
+  for (const [w, b] of pairs(t.r)) { if (!w || !b) { t.pts[0] += sc; t.pts[w || b] += 1 - sc; continue } const e = 1 / (1 + 10 ** ((BOT[t.bots[b - 1]][1] - BOT[t.bots[w - 1]][1]) / 400)), x = rnd(), d = .22; const s = x < e - d / 2 ? 1 : x < e + d / 2 ? .5 : 0; t.pts[w] += s; t.pts[b] += 1 - s }
+  t.mine.push(sc); t.r++; return t;
+}
+export const table = t => t.pts.map((p, i) => ({ i, p, n: i ? BOT[t.bots[i - 1]][0] : '', e: i ? BOT[t.bots[i - 1]][1] : t.elo })).sort((a, b) => b.p - a.p || a.e - b.e);
+const pt = x => String(x).replace('.', ',');
+export function tournoi(v, arg, alive) {
+  const t = S.tour, g = ongoing(); if (!t) {
+    v.innerHTML = head('Tournoi', 'Cinq rondes contre des bots de ton niveau. Chacun rencontre chacun.', link('jouer', 'Retour', 'o')) + `<div class="stack" style="max-width:680px">${say('Comme un vrai tournoi', 'Pas d\'aide, pas de retour en arrière, et chaque partie compte pour ta cote. Tu peux étaler les rondes sur plusieurs jours.')}<section class="card stack"><label for="tc">Cadence</label><select id="tc">${TC.filter(x => x[0] !== '0').map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select><p>Coupes gagnées : <b>${S.cups}</b></p><div class="row">${btn('go', 'M\'inscrire', 'b')}</div></section></div>`;
+    $('#tc').value = '15+10'; $('#go').onclick = () => { S.tour = { tc: $('#tc').value, elo: S.play.r, bots: field(S.play.r), pts: [0, 0, 0, 0, 0, 0], mine: [], r: 0 }; save(); tournoi(v, arg, alive) }; return }
+  const R = table(t), rank = R.findIndex(x => !x.i) + 1, fin = t.r >= 5, p = !fin && pairs(t.r).find(x => x.includes(0)), op = p && BOT[t.bots[p[0] + p[1] - 1]];
+  v.innerHTML = head(fin ? rank === 1 ? 'Tu gagnes le tournoi !' : `Tournoi terminé, ${rank}e sur 6` : `Ronde ${t.r + 1} sur 5`, fin ? '' : `Contre ${op[0]} (${op[1]}), avec les ${p[0] ? 'Noirs' : 'Blancs'}.`, link('jouer', 'Retour', 'o')) + `<div class="two"><section class="card"><h2>Classement</h2><table class="bi"><thead><tr><th scope="col">Joueur</th><th scope="col">Cote</th><th scope="col">Points</th></tr></thead><tbody>${R.map((x, k) => `<tr${x.i ? '' : ' class="moi"'}><th scope="row">${k + 1}. ${x.i ? x.n : esc(S.name || 'Toi')}</th><td>${x.e}</td><td>${pt(x.p)}</td></tr>`).join('')}</tbody></table></section><div class="stack">${g && !g.tour ? say('Une partie t\'attend', 'Finis d\'abord ta partie en cours, la ronde ne bouge pas.') : say(fin ? rank === 1 ? 'La coupe est pour toi.' : 'Prochain coup, c\'est le bon.' : t.r ? 'Ronde suivante' : 'Première ronde', fin ? 'Passe tes parties à l\'analyse avant le prochain tournoi.' : 'Installe-toi bien, et prends ton temps.')}<div class="row">${g ? link('jouer', 'Reprendre la partie', 'b') : btn('go', fin ? 'Nouveau tournoi' : 'Jouer la ronde', 'b')}${fin || g?.tour ? '' : btn('ab', 'Abandonner le tournoi', 'o')}${fin ? link('parties', 'Analyser mes parties', 'o') : ''}</div></div></div>`;
+  if ($('#go')) $('#go').onclick = () => { if (fin) { S.tour = null; save(); tournoi(v, arg, alive); return } launch({ bot: t.bots[p[0] + p[1] - 1], me: p[0] ? -1 : 1, coach: 'off', rank: true, tc: t.tc, tour: true }); location.hash = 'jouer' };
+  let sure = 0; if ($('#ab')) $('#ab').onclick = e => { if (!sure++) { e.target.textContent = 'Vraiment abandonner ?'; setTimeout(() => { sure = 0; if (e.target.isConnected) e.target.textContent = 'Abandonner le tournoi' }, 3000); return } S.tour = null; save(); tournoi(v, arg, alive) };
+}

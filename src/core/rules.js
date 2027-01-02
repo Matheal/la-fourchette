@@ -41,12 +41,15 @@ function toFen(s){let o='';for(let y=0;y<8;y++){let e=0;for(let x=0;x<8;x++){con
  const c=(s.c&1?'K':'')+(s.c&2?'Q':'')+(s.c&4?'k':'')+(s.c&8?'q':'');return`${o} ${s.t>0?'w':'b'} ${c||'-'} ${s.e<0?'-':nm(s.e)} ${s.h} ${s.n}`}
 // Clé de position : sans compteurs, case de prise en passant seulement si la prise est possible
 const key=s=>toFen({...s,e:s.e>=0&&legal(s).some(m=>m.t===s.e&&Math.abs(s.b[m.f])===1)?s.e:-1}).split(' ').slice(0,4).join(' ');
-function sanMove(s,w){const n=w.replace(/[+#!?]/g,'').replace(/0/g,'O').replace(/=?([NBRQ])$/,'=$1');const c=n.replace(/=.*/,'').slice(-2);
- return legal(s).find(m=>(/^O/.test(n)?Math.abs(s.b[m.f])===6:nm(m.t)===c)&&[san(s,m,false),san(s,m)].some(x=>x.replace(/[+#]/g,'')===n))}
+// « R » veut dire tour en anglais et roi en français : on lit l'anglais d'abord, sauf si fr
+function sanMove(s,w,fr=false){const n=w.replace(/[+#!?]/g,'').replace(/0/g,'O').replace(/=?([NBRQ])$/,'=$1');const c=n.replace(/=.*/,'').slice(-2);
+ const C=legal(s).filter(m=>/^O/.test(n)?Math.abs(s.b[m.f])===6:nm(m.t)===c),f=l=>C.find(m=>san(s,m,l).replace(/[+#]/g,'')===n);return f(fr)||f(!fr)}
 function parsePGN(t){const tag=k=>(t.match(new RegExp(`\\[${k} "([^"]*)"`))||[])[1]||'';const start=tag('FEN')||START;let x=t.replace(/^\s*\[[^\n]*\]\s*$/gm,' ').replace(/\{[^}]*\}/g,' ').replace(/;[^\n]*/g,' ');
- while(/\([^()]*\)/.test(x))x=x.replace(/\([^()]*\)/g,' ');x=x.replace(/\$\d+/g,' ').replace(/\d+\.+/g,' ');let s=fen(start);const ms=[];let bad='';
- for(const w of x.split(/\s+/)){if(!w||/^[!?]+$/.test(w))continue;if(/^(\*|1-0|0-1|1\/2-1\/2)$/.test(w))break;const m=sanMove(s,w);if(!m){bad=w;break}ms.push(uci(m));s=make(s,m)}
- return{ms,bad,start,white:tag('White'),black:tag('Black'),result:tag('Result'),date:tag('UTCDate')||tag('Date'),link:tag('Link'),tc:tag('TimeControl')}}
+ while(/\([^()]*\)/.test(x))x=x.replace(/\([^()]*\)/g,' ');x=x.replace(/\$\d+/g,' ').replace(/\d+\.+/g,' ');let s=fen(start);const ms=[],fr=/(^|\s)[CFTD][a-h1-8x]/.test(x),cl=[...t.replace(/^\s*\[[^%\n]*\]\s*$/gm,' ').matchAll(/\[%clk (\d+):(\d+):([\d.]+)\]/g)].map(c=>c[1]*3600+c[2]*60+ +c[3]);let bad='';
+ for(const w of x.split(/\s+/)){if(!w||/^[!?]+$/.test(w))continue;if(/^(\*|1-0|0-1|1\/2-1\/2)$/.test(w))break;const m=sanMove(s,w,fr);if(!m){bad=w;break}ms.push(uci(m));s=make(s,m)}
+ return{ms,bad,start,white:tag('White'),black:tag('Black'),result:tag('Result'),date:tag('UTCDate')||tag('Date'),link:tag('Link'),tc:tag('TimeControl'),clk:cl.length===ms.length?cl:null}}
+/** Secondes passées sur chaque coup, d'après les pendules après chaque coup et la cadence "600+5" */
+function spent(clk,tc){const m=/^(\d+)(?:\+([\d.]+))?$/.exec(tc||'');if(!clk||!m)return null;const l=[+m[1],+m[1]],i=+(m[2]||0);return clk.map((c,k)=>{const d=l[k&1]-c+i;l[k&1]=c;return Math.max(0,Math.round(d*10)/10)})}
 const states=(ms,start=START)=>{const o=[fen(start)];for(const u of ms){const s=o.at(-1);o.push(make(s,find(s,u)))}return o};
 function toPGN(g){const S=states(g.ms,g.start||START);const tg=[['White',g.white],['Black',g.black],['Result',g.res||'*'],['Date',(g.date||'').replace(/-/g,'.')]];if(g.start&&g.start!==START)tg.push(['SetUp','1'],['FEN',g.start]);
  return tg.map(([k,v])=>`[${k} "${String(v||'?').replace(/["\\]/g,'')}"]`).join('\n')+'\n\n'+g.ms.map((u,i)=>(S[i].t>0?S[i].n+'. ':i?'':S[i].n+'... ')+san(S[i],find(S[i],u),false)).join(' ')+' '+(g.res||'*')}
@@ -55,4 +58,4 @@ function hits(b,q){const p=b[q],a=Math.abs(p),o=[];if(a===1){const d=-16*Math.si
  const J=a===2?JN:a===3?JB:a===4?JR:JK;for(const d of J)for(let x=q+d;!(x&136);x+=d){o.push(x);if(b[x]||a===2||a===6)break}return o}
 const attackers=(b,q,c)=>{const o=[];for(let i=0;i<120;i++)if(!(i&136)&&b[i]*c>0&&hits(b,i).includes(q))o.push(i);return o};
 const mat=(s,c)=>{let v=0;for(const p of s.b)if(p*c>0)v+=V[p*c];return v};
-export{V,FR,JB,JR,JK,START,nm,sq,fen,toFen,key,att,check,gen,make,legal,san,sanMove,uci,find,over,parsePGN,toPGN,states,hits,attackers,mat}
+export{V,FR,JB,JR,JK,START,nm,sq,fen,toFen,key,att,check,gen,make,legal,san,sanMove,uci,find,over,parsePGN,spent,toPGN,states,hits,attackers,mat}

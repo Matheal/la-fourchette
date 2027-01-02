@@ -1,7 +1,7 @@
 import { S, save, act, level } from '../core/store.js'; import { Engine } from '../core/engine.js'; import { newTrophies } from '../core/progress.js';
 export const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
 export const esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
-export const pick = a => a[Math.random() * a.length | 0];
+export const pick = a => { a = TON[S.set.ton]?.[a === NG ? 0 : a === YG ? 1 : 2] || a; return a[Math.random() * a.length | 0] };
 export const E = new Engine(), BG = new Engine(); // E : coach et adversaire ; BG : analyses de fond
 let tt, queue = [];
 export function toast(t) { queue.push(t); if (queue.length === 1) nextToast() }
@@ -17,16 +17,26 @@ export const BASE = 'M25 90h50v-6q0-6-7-7H32q-7 1-7 7z', P = {
   5: 'M17 24a5 5 0 1 1 5 4l11 20 1-28a5 5 0 1 1 5 0l11 25 11-25a5 5 0 1 1 5 0l1 28 11-20a5 5 0 1 1 5-4l-11 40 2 13H26l2-13z',
   6: 'M47 7h6v6h6v6h-6v7c5 1 8 6 7 11 9-7 25-4 25 10 0 11-11 17-13 30H28c-2-13-13-19-13-30 0-14 16-17 25-10-1-5 2-10 7-11v-7h-6v-6h6z' };
 const DT = { 2: 'M38 32h.1', 3: 'M50 28v14M44 35h12', 4: 'M36 45h28M35 67h30', 5: 'M29 66h42', 6: 'M31 67h38M50 40v20' };
-export const pc = p => { const a = Math.abs(p), k = p > 0 ? 'w' : 'x'; return `<svg viewBox="0 0 100 100" aria-hidden="true"><g class="${k}p" stroke-width="3.5" stroke-linejoin="round"><path d="${P[a]}"/><path d="${BASE}"/></g>${DT[a] ? `<path class="${k}d" d="${DT[a]}" fill="none" stroke-width="${a === 2 ? 7 : 3}" stroke-linecap="round"/>` : ''}</svg>` };
+// Autres jeux de pièces
+const GEO = ['', 'M50 24a15 15 0 0 1 8 27.700L70 78H30l12-26.300A15 15 0 0 1 50 24z', 'M30 78V50L44 18l9 11 21 14v14l-19-4 15 25z', 'M50 12L69 46 59 60h7v18H34V60h7L31 46z', 'M27 20h12v10h6V20h10v10h6V20h12v26H63v32H37V46H27z', 'M20 24l15 17 15-25 15 25 15-17-9 54H29z', 'M45 8h10v9h9v9h-9v8h19v44H26V34h19v-8h-9v-9h9z'], GB = 'M24 82h52v10H24z';
+const PX = ['', '...........|...........|...........|....###....|...#####...|...#####...|....###....|...#####...|....###....|...#####...|..#######..', '...........|....#.#....|...#####...|..##.####..|.#########.|.####.####.|..##.#####.|....#####..|...#####...|..#######..|.#########.', '.....#.....|....###....|...##.##...|...#...#...|...##.##...|...#####...|....###....|....###....|...#####...|..#######..|.#########.', '...........|.##.###.##.|.##.###.##.|.#########.|..#######..|...#####...|...#####...|...#####...|..#######..|.#########.|.#########.', '#....#....#|##...#...##|##..###..##|##..###..##|###.###.###|###########|.#########.|..#######..|..#######..|.#########.|.#########.', '.....#.....|....###....|.....#.....|.###.#.###.|#####.#####|####...####|#####.#####|.####.####.|..#######..|.#########.|.#########.'].map(t => t.split('|').flatMap((r, y) => [...r].map((c, x) => c === '#' ? `M${6 + x * 8} ${6 + y * 8}h8v8h-8z` : '')).join(''));
+export const SETS = [['club', 'Club'], ['geo', 'Géométrique'], ['pixel', 'Pixel'], ['lettres', 'Lettres']];
+export const pc = (p, set = S.set.pcs) => { const a = Math.abs(p), k = p > 0 ? 'w' : 'x', V = x => `<svg viewBox="0 0 100 100" aria-hidden="true">${x}</svg>`;
+  if (set === 'geo') return V(`<g class="${k}p" stroke-width="3.5" stroke-linejoin="round"><path d="${GEO[a]}"/><path d="${GB}"/></g>`);
+  if (set === 'pixel') return V(`<path class="${k}p" stroke-width="6" d="${PX[a]}"/><path class="${k}p" style="stroke:none" shape-rendering="crispEdges" d="${PX[a]}"/>`);
+  if (set === 'lettres') return V(`<circle class="${k}p" cx="50" cy="50" r="38" stroke-width="4"/><text x="50" y="68" text-anchor="middle" font-size="52" font-weight="800" style="font-family:system-ui,sans-serif;fill:var(--${k === 'w' ? 'ws' : 'L'})">${' PCFTDR'[a]}</text>`);
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><g class="${k}p" stroke-width="3.5" stroke-linejoin="round"><path d="${P[a]}"/><path d="${BASE}"/></g>${DT[a] ? `<path class="${k}d" d="${DT[a]}" fill="none" stroke-width="${a === 2 ? 7 : 3}" stroke-linecap="round"/>` : ''}</svg>` };
 export const GUS = `<svg viewBox="0 0 100 100" aria-hidden="true"><path class="gb" d="M20 100c0-24 8-34 20-41-8 3-14 4-19 1-5-3-6-8-2-13l16-21c1-6 3-10 7-16l8 9c22 1 36 20 35 46-1 14-4 24-8 35z"/><path class="gm_" d="M50 19c22 1 36 20 35 46-1 14-4 24-8 35H64c10-30 8-60-14-81z"/><circle cx="41" cy="34" r="8" fill="#fff" class="gl" stroke-width="2.5"/><circle cx="39.5" cy="35" r="3.2" fill="#111"/><path class="gl" d="M48 38q8 12 4 28" fill="none" stroke-width="1.5"/><path class="gn" d="M18 53c6-5 11-2 12 2 4-3 10-2 15 3-6 5-13 4-15 0-3 4-9 3-12-5z"/><path d="M28 96l18-9 18 9-18 4z" fill="#d3271a"/></svg>`;
 /** Bulle du coach. t et x sont du HTML : échapper toute donnée externe avant. */
 export const say = (t, x) => `<div class="card felt say" aria-live="polite">${GUS}<div><b>${t}</b><p>${x}</p></div></div>`;
 export const NG = ['Mon pauvre ami.', 'J\'ai fait tomber mon monocle.', 'Même le pion a soupiré.', 'On va dire que ta main a glissé.', 'Je note ça dans le livre d\'or.', 'J\'ai vu des tabourets jouer mieux.', 'Ferme les yeux, on n\'a rien vu.', 'Ma moustache vient de friser toute seule.'];
 export const YG = ['Voilà ! Je peux ranger mon mouchoir.', 'Propre. Je suis presque ému.', 'Tu vois, quand tu veux.', 'Excellent. Garde cette tête-là.', 'Je n\'aurais pas fait mieux. Enfin, si.', 'Élégant comme ma moustache.', 'On dirait presque que tu sais jouer.'];
+// Ton de Gustave : [reproches, compliments]
+const TON = { gentil: [['Pas grave, ça arrive.', 'On respire, et on regarde.', 'Presque. Regarde encore.', 'C\'est une erreur qui apprend.', 'Tu vas le trouver.'], ['Très bien vu !', 'Bravo, c\'est exactement ça.', 'Tu progresses, ça se voit.', 'Beau coup.', 'Continue comme ça.']], sec: [['Non.', 'Faux.', 'Erreur.', 'À revoir.'], ['Oui.', 'Exact.', 'Correct.', 'Juste.']] };
 export const head = (t, p = '', r = '') => `<div class="top"><div><h1>${t}</h1>${p ? `<p>${p}</p>` : ''}</div>${r}</div>`;
 export const btn = (id, t, c = '') => `<button type="button" class="btn ${c}" id="${id}">${t}</button>`;
 export const link = (h, t, c = '') => `<a class="btn ${c}" href="#${h}">${t}</a>`;
-const TB = [['puzzles', 'Puzzles'], ['erreurs', 'Tes erreurs'], ['ouvertures', 'Ouvertures'], ['finales', 'Finales'], ['cours', 'Cours'], ['defi', 'Défis']];
+const TB = [['puzzles', 'Puzzles'], ['erreurs', 'Tes erreurs'], ['ouvertures', 'Ouvertures'], ['finales', 'Finales'], ['cours', 'Cours'], ['maitres', 'Parties célèbres'], ['vision', 'Vision'], ['defi', 'Défis']];
 export const TRAIN = TB.map(t => t[0]);
 export const tabs = c => `<nav class="tabs" aria-label="Entraînement">${TB.map(([k, t]) => `<a href="#${k}"${k === c ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
 export const RED = '#b3261b', GRN = '#17704f';

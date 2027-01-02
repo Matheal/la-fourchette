@@ -53,9 +53,9 @@ export function judge(s, m, before, after) {
   else if (b.mate > 0) { r.tag = 'mat-rate'; r.why = `Tu avais un mat en ${b.mate} avec ${bs}.` }
   else {
     const f = ref ? follow(n, a.pv, s.t) : { lost: 0 }, mo = ref && motif(n, ref, true), g = follow(s, b.pv, -s.t), my = motif(s, best, false);
-    // du matériel perdu à cause du coup lui-même (reprise comprise)
+    // du matériel perdu à cause du coup lui-même (reprise comprise), sauf si le coup raté gagnait bien plus
     const lost = f.lost - (m.x ? V[m.x] : 0);
-    if (lost >= 90) { r.tag = mo?.k || 'materiel'; r.why = `Il répond ${san(n, ref)}. ` + (mo ? cap(mo.t) + '. ' : '') + (f.big ? `Tu y laisses ${f.big === 5 ? 'ta dame' : ART[f.big]}${f.line.length > 1 ? ` : ${f.line.join(' ')}` : ''}.` : 'Tu perds du matériel.') }
+    if (lost >= 90 && g.lost < lost + 150) { r.tag = mo?.k || 'materiel'; r.why = `Il répond ${san(n, ref)}. ` + (mo ? cap(mo.t) + '. ' : '') + (f.big ? `Tu y laisses ${f.big === 5 ? 'ta dame' : ART[f.big]}${f.line.length > 1 ? ` : ${f.line.join(' ')}` : ''}.` : 'Tu perds du matériel.') }
     else if (g.lost >= 90) { r.tag = my?.k || 'occasion'; r.why = `Tu rates ${bs}. ` + (my ? cap(my.t) + ', ' : 'La suite ') + `gagne ${g.big ? ART[g.big] : 'du matériel'}.` }
     else { r.tag = 'position'; r.why = quiet(s, m, best, n) + ` ${bs} était plus fort.` }
   }

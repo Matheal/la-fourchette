@@ -2,7 +2,7 @@
 const K = 'fourchette.v1';
 export const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const addDays = (s, n) => { const [y, m, d] = s.split('-').map(Number); return today(new Date(y, m - 1, d + n)) };
-export const fresh = () => ({ v: 1, name: '', cc: '', xp: 0, days: {}, streak: { last: '', n: 0, best: 0 }, puz: { r: 1000, n: 0, ok: 0, seen: [], sprint: 0, survie: 0 }, themes: {}, play: { r: 1000, n: 0 }, hist: [], errs: [], op: {}, les: {}, fin: {}, tags: {}, phases: {}, troph: {}, test: null, plan: null, set: { style: 'tournoi', theme: '', sound: true, icons: true, coach: 'erreur', min: 60, bot: 2, tc: '0' } });
+export const fresh = () => ({ v: 1, name: '', cc: '', xp: 0, days: {}, streak: { last: '', n: 0, best: 0 }, puz: { r: 1000, n: 0, ok: 0, seen: [], sprint: 0, survie: 0 }, themes: {}, play: { r: 1000, n: 0 }, hist: [], errs: [], op: {}, les: {}, fin: {}, tags: {}, phases: {}, troph: {}, test: null, plan: null, mine: [], miss: [], tour: null, week: null, cups: 0, lp: null, li: '', site: 'cc', vis: { c: 0, a: 0 }, exa: {}, mas: {}, tn: null, bil: '', set: { style: 'tournoi', theme: '', sound: true, icons: true, coach: 'erreur', min: 60, bot: 2, tc: '0', ton: 'moqueur', pcs: 'club', rot: false } });
 export const merge = (a, b) => { for (const k in b) if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') merge(a[k], b[k]); else a[k] = b[k]; return a };
 export let S = fresh();
 export function load() { try { const t = localStorage.getItem(K); if (t) S = merge(fresh(), JSON.parse(t)) } catch { } return S }
@@ -14,10 +14,12 @@ export const level = (x = S.xp) => { let n = 0, need = 200, b = 0; while (x - b 
 /** Compte une activité : met à jour le jour, la série et les points */
 export function act(kind, xp = 0, n = 1) {
   const t = today(), d = day(t); if (kind) d[kind] = (d[kind] || 0) + n; const l0 = level().n; S.xp += xp; d.xp += xp;
-  if (S.streak.last !== t) { S.streak.n = S.streak.last === addDays(t, -1) ? S.streak.n + 1 : 1; S.streak.last = t; S.streak.best = Math.max(S.streak.best, S.streak.n) }
+  if (S.streak.last !== t) { const r = rest(t); S.streak.n = S.streak.last === addDays(t, -1) || r ? S.streak.n + 1 : 1; if (r) S.streak.rest = t; S.streak.last = t; S.streak.best = Math.max(S.streak.best, S.streak.n) }
   save(); return { up: level().n > l0 };
 }
-export const streak = () => S.streak.last === today() || S.streak.last === addDays(today(), -1) ? S.streak.n : 0;
+// Un jour de repos par semaine ne casse pas la série
+const rest = t => S.streak.last === addDays(t, -2) && (!S.streak.rest || S.streak.rest <= addDays(t, -7));
+export const streak = () => S.streak.last === today() || S.streak.last === addDays(today(), -1) || rest(today()) ? S.streak.n : 0;
 // Elo : k grand au début, puis stable
 export const elo = (r, opp, score, n) => Math.round(r + (n < 15 ? 60 : n < 40 ? 32 : 18) * (score - 1 / (1 + 10 ** ((opp - r) / 400))));
 export function rated(kind, opp, score, themes = []) {
